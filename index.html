@@ -9,7 +9,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { min-height: 100%; }
   body {
-    background: #0b1424;
+    background: #0a1222;
     color: #f3f5fa;
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     overflow-x: hidden;
@@ -20,25 +20,22 @@
     padding: 48px 16px 40px;
   }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  .veil { position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgba(7,9,15,0.05) 0%, rgba(7,9,15,0.12) 60%, rgba(7,9,15,0.25) 100%); }
   #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
   main { position: relative; z-index: 3; width: 100%; max-width: 1100px; text-align: center; }
   .eyebrow { letter-spacing: 0.35em; text-transform: uppercase; font-size: 0.8rem; color: var(--green); margin-bottom: 12px; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
   h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 600; margin-bottom: 8px; text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
   .target { color: #e3e9f5; margin-bottom: 28px; font-size: 0.95rem; text-shadow: 0 1px 10px rgba(0,0,0,0.85); }
   .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 900px; margin: 0 auto; }
-  .unit { background: rgba(6,10,20,0.72); border: 1px solid rgba(245,215,142,0.3); border-radius: 18px; padding: 18px 8px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+  .unit { background: rgba(6,10,20,0.78); border: 1px solid rgba(245,215,142,0.3); border-radius: 18px; padding: 18px 8px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
   .num { font-size: clamp(3rem, 11vw, 8rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; background: linear-gradient(180deg, #fff 0%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
   .label { margin-top: 10px; text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.72rem; color: #c9d3e6; }
   .status { margin-top: 20px; font-size: 1.1rem; color: var(--gold); min-height: 1.5em; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
   footer { margin-top: 28px; font-size: 0.78rem; color: #c3cde0; text-shadow: 0 1px 8px rgba(0,0,0,0.85); }
-  /* Compact docked music widget, bottom-right */
   #dock { position: fixed; right: 14px; bottom: 14px; z-index: 5; width: 220px; max-width: calc(100vw - 28px); font-size: 0.72rem; }
-  #dock .toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(6,10,20,0.85); color: #e3e9f5; border: 1px solid rgba(245,215,142,0.3); border-radius: 10px; padding: 7px 10px; font: inherit; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+  #dock .toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(6,10,20,0.88); color: #e3e9f5; border: 1px solid rgba(245,215,142,0.3); border-radius: 10px; padding: 7px 10px; font: inherit; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
   #dock .panel { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
   #dock[data-open="false"] .panel { display: none; }
-  .card { width: 220px; max-width: 100%; background: rgba(6,10,20,0.85); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+  .card { width: 220px; max-width: 100%; background: rgba(6,10,20,0.88); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
   .card .cap { padding: 5px 8px; color: #cfd6e6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.64rem; }
   .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; }
   .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -46,10 +43,14 @@
   .win { animation: flicker 4.2s ease-in-out infinite; }
   .win.b { animation-duration: 6.1s; animation-delay: -2s; }
   .win.c { animation-duration: 3.3s; animation-delay: -1s; }
-  @keyframes flicker { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+  @keyframes flicker { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
   .twinkle { animation: twinkle 3s ease-in-out infinite; }
   @keyframes twinkle { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .win, .twinkle { animation: none !important; } }
+  .puff { fill: #c9d4e8; animation: puff 7s ease-out infinite; }
+  .puff.b { animation-delay: -2.3s; }
+  .puff.c { animation-delay: -4.6s; }
+  @keyframes puff { 0% { transform: translate(0,0) scale(0.5); opacity: 0; } 15% { opacity: 0.32; } 100% { transform: translate(14px,-80px) scale(2.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -57,18 +58,36 @@
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#050a1c"/>
-      <stop offset="0.55" stop-color="#14244a"/>
-      <stop offset="1" stop-color="#3a5a80"/>
+      <stop offset="0.6" stop-color="#101f40"/>
+      <stop offset="0.9" stop-color="#2b4166"/>
+      <stop offset="1" stop-color="#4a5f80"/>
     </linearGradient>
     <linearGradient id="ridgeShade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#dfeaf8" stop-opacity="0.22"/>
+      <stop offset="0" stop-color="#dfeaf8" stop-opacity="0.25"/>
       <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="1" stop-color="#02050d" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#02050d" stop-opacity="0.55"/>
     </linearGradient>
     <linearGradient id="snowG" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.6" stop-color="#e7eef7"/>
-      <stop offset="1" stop-color="#adc0d6"/>
+      <stop offset="0.6" stop-color="#e4ecf6"/>
+      <stop offset="1" stop-color="#a9bdd5"/>
+    </linearGradient>
+    <linearGradient id="drift" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f8fd"/>
+      <stop offset="0.7" stop-color="#c3d3e6"/>
+      <stop offset="1" stop-color="#8fa5c2"/>
+    </linearGradient>
+    <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dbe6f3"/>
+      <stop offset="1" stop-color="#9fb3cd"/>
+    </linearGradient>
+    <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#252f48"/>
+      <stop offset="1" stop-color="#10172a"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#efc7a6"/>
+      <stop offset="1" stop-color="#c28d6c"/>
     </linearGradient>
     <radialGradient id="ball" cx="0.35" cy="0.3" r="0.75">
       <stop offset="0" stop-color="#ffffff"/>
@@ -77,34 +96,32 @@
       <stop offset="1" stop-color="#7f96b3"/>
     </radialGradient>
     <radialGradient id="moonHalo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#e8f0ff" stop-opacity="0.5"/>
-      <stop offset="0.35" stop-color="#b9cfee" stop-opacity="0.16"/>
+      <stop offset="0" stop-color="#e8f0ff" stop-opacity="0.45"/>
+      <stop offset="0.35" stop-color="#b9cfee" stop-opacity="0.14"/>
       <stop offset="1" stop-color="#b9cfee" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffe3a0" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ffd58a" stop-opacity="0.85"/>
+      <stop offset="0.4" stop-color="#ffb35c" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#ffb35c" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="coatShade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#000" stop-opacity="0.05"/>
-      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000" stop-opacity="0.4"/>
-    </linearGradient>
-    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f3cfb0"/>
-      <stop offset="1" stop-color="#c99877"/>
-    </linearGradient>
-    <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f2f7fc"/>
-      <stop offset="1" stop-color="#b5c7dc"/>
-    </linearGradient>
-    <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a3550"/>
-      <stop offset="1" stop-color="#151d30"/>
-    </linearGradient>
-    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <radialGradient id="vig" cx="0.5" cy="0.48" r="0.72">
+      <stop offset="0.55" stop-color="#02040c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#02040c" stop-opacity="0.62"/>
+    </radialGradient>
+    <pattern id="brick" width="14" height="7" patternUnits="userSpaceOnUse">
+      <rect width="14" height="7" fill="#6e3a2b"/>
+      <rect y="6" width="14" height="1" fill="#3d2019"/>
+      <rect width="1" height="7" fill="#3d2019"/>
+      <rect x="7" y="0" width="1" height="6" fill="#4a2a20"/>
+      <rect x="3" y="1" width="3" height="2" fill="#7a4531" opacity="0.5"/>
+    </pattern>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
       <feGaussianBlur stdDeviation="3" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
     </filter>
     <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
       <feGaussianBlur stdDeviation="2.2"/>
@@ -115,22 +132,21 @@
   <g id="stars"></g>
   <g id="moon"></g>
   <g id="mountains"></g>
-  <g id="far"></g>
-  <g id="mid"></g>
-
-  <!-- Street, curb and sidewalks -->
+  <g id="farH" opacity="0.8"></g>
+  <g id="midH"></g>
   <rect x="0" y="712" width="1600" height="24" fill="url(#snowGround)"/>
-  <rect x="0" y="734" width="1600" height="5" fill="#6f819c"/>
-  <rect x="0" y="739" width="1600" height="161" fill="url(#asphalt)"/>
-  <g id="roadsnow"></g>
+  <rect x="0" y="734" width="1600" height="6" fill="#6f819c"/>
+  <rect x="0" y="740" width="1600" height="160" fill="url(#asphalt)"/>
+  <g id="grain"></g>
+  <g id="drifts"></g>
   <g id="trees"></g>
   <g id="lamps"></g>
   <g id="cross"></g>
-  <g id="midsnow"></g>
+  <g id="snowmen"></g>
   <g id="walkers"></g>
-  <g id="fgsnow"></g>
+  <g id="fgDrifts"></g>
+  <rect x="0" y="0" width="1600" height="900" fill="url(#vig)"/>
 </svg>
-<div class="veil"></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <main>
@@ -167,7 +183,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Collapsible dock
   var dock = $('dock'), dockBtn = $('dockToggle');
   dockBtn.addEventListener('click', function () {
     var open = dock.getAttribute('data-open') !== 'true';
@@ -176,7 +191,6 @@
     $('dockArrow').innerHTML = open ? '&#9662;' : '&#9656;';
   });
 
-  // Seeded random so the layout is stable across visits
   function rng(a) {
     return function () {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -208,21 +222,19 @@
 
   // Stars
   var r0 = rng(7), stars = '';
-  for (var s = 0; s < 90; s++) {
-    stars += '<circle class="' + (r0() < 0.3 ? 'twinkle' : '') + '" cx="' + (r0() * 1600).toFixed(0) + '" cy="' + (r0() * 430).toFixed(0) + '" r="' + (0.6 + r0() * 1.4).toFixed(1) + '" fill="#fff" opacity="' + (0.5 + r0() * 0.5).toFixed(2) + '"/>';
+  for (var s = 0; s < 110; s++) {
+    stars += '<circle class="' + (r0() < 0.3 ? 'twinkle' : '') + '" cx="' + (r0() * 1600).toFixed(0) + '" cy="' + (r0() * 420).toFixed(0) + '" r="' + (0.5 + r0() * 1.3).toFixed(1) + '" fill="#fff" opacity="' + (0.45 + r0() * 0.55).toFixed(2) + '"/>';
   }
   $('stars').innerHTML = stars;
 
-  // Moon with halo and a moonlit highlight on the peaks
+  // Moon: halo, face, and a soft wash over the peaks
   $('moon').innerHTML =
-    '<circle cx="1250" cy="140" r="300" fill="url(#moonHalo)"/>' +
-    '<circle cx="1250" cy="140" r="46" fill="#f7f9ff" filter="url(#glow)"/>' +
-    '<circle cx="1238" cy="130" r="8" fill="#d9e2f0" opacity="0.5"/>' +
-    '<circle cx="1262" cy="152" r="5" fill="#d9e2f0" opacity="0.4"/>' +
-    '<ellipse cx="1250" cy="380" rx="420" ry="200" fill="url(#moonHalo)" opacity="0.35"/>';
+    '<circle cx="1250" cy="150" r="320" fill="url(#moonHalo)"/>' +
+    '<circle cx="1250" cy="150" r="44" fill="#f5f8ff" filter="url(#glow)"/>' +
+    '<circle cx="1238" cy="140" r="7" fill="#d6e0ee" opacity="0.45"/>' +
+    '<circle cx="1264" cy="160" r="4.5" fill="#d6e0ee" opacity="0.35"/>';
 
-  // Alpine ranges: midpoint-displaced ridgelines, snow above a jagged snowline,
-  // rock below it, a moonlit left face and a shadowed right face
+  // Alpine ranges
   function ridgeHeights(seed, levels, rough) {
     var r = rng(seed), n = Math.pow(2, levels), h = new Array(n + 1);
     h[0] = r(); h[n] = r();
@@ -259,72 +271,118 @@
     out += '<path d="' + closedPath(ridge, bottom) + '" fill="' + cfg.snow + '"/>';
     out += '<path d="' + closedPath(clamp, bottom) + '" fill="' + cfg.rock + '"/>';
     out += '<path d="' + closedPath(ridge, bottom) + '" fill="url(#ridgeShade)" opacity="' + cfg.shade + '"/>';
-    out += '<path d="' + openPath(ridge) + '" fill="none" stroke="#dfeaf8" stroke-width="1.2" opacity="0.4"/>';
+    out += '<path d="' + openPath(ridge) + '" fill="none" stroke="#e6f0fb" stroke-width="1.2" opacity="0.5"/>';
     return out;
   }
   $('mountains').innerHTML =
-    range({ seed: 31, levels: 7, rough: 0.55, baseY: 520, amp: 300, snowFrac: 0.42, snow: '#b9cbe0', rock: '#4a5f82', shade: 0.75 }) +
-    range({ seed: 57, levels: 7, rough: 0.5, baseY: 600, amp: 240, snowFrac: 0.4, snow: '#dfe8f4', rock: '#2f4368', shade: 0.8 }) +
-    range({ seed: 83, levels: 6, rough: 0.5, baseY: 668, amp: 150, snowFrac: 0.3, snow: '#f1f6fc', rock: '#1c2b47', shade: 0.9 });
+    range({ seed: 31, levels: 7, rough: 0.55, baseY: 520, amp: 300, snowFrac: 0.42, snow: '#b7c9e0', rock: '#3d5277', shade: 0.75 }) +
+    range({ seed: 57, levels: 7, rough: 0.5, baseY: 600, amp: 240, snowFrac: 0.4, snow: '#dbe6f3', rock: '#2a3d62', shade: 0.8 }) +
+    range({ seed: 83, levels: 6, rough: 0.5, baseY: 668, amp: 150, snowFrac: 0.3, snow: '#f1f6fc', rock: '#18263f', shade: 0.9 });
 
-  // City rows: procedural building rows with lit windows and snowy roofs
-  function win(x, y, w, h, cls) {
-    return '<rect class="' + (cls || 'win') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (w / 2).toFixed(1) + '" fill="#ffd27a" filter="url(#glow)"/>';
-  }
-  function row(baseY, minH, maxH, seed, colors, litChance) {
-    var r = rng(seed), out = '', x = -20;
-    while (x < 1620) {
-      var w = 62 + r() * 70, h = minH + r() * (maxH - minH), top = baseY - h;
-      out += '<rect x="' + x.toFixed(0) + '" y="' + top.toFixed(0) + '" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '" fill="' + colors[(r() * colors.length) | 0] + '"/>';
-      out += '<rect x="' + (x - 2).toFixed(0) + '" y="' + (top - 5).toFixed(0) + '" width="' + (w + 4).toFixed(0) + '" height="7" rx="3" fill="url(#snowG)"/>';
-      for (var wy = top + 16; wy < baseY - 14; wy += 17) {
-        for (var wx = x + 9; wx < x + w - 12; wx += 13) {
-          var lit = r() < litChance;
-          out += lit
-            ? '<rect ' + (r() < 0.12 ? 'class="win" ' : '') + 'x="' + wx.toFixed(0) + '" y="' + wy.toFixed(0) + '" width="7" height="9" fill="#ffd98a" opacity="' + (0.6 + r() * 0.4).toFixed(2) + '"/>'
-            : '<rect x="' + wx.toFixed(0) + '" y="' + wy.toFixed(0) + '" width="7" height="9" fill="#0c1424" opacity="0.85"/>';
+  // Townhouses: brick, stone and plaster facades, snowy gables, chimneys with smoke, lit windows with curtains
+  function houseRow(o) {
+    var r = rng(o.seed), out = '', x = -30;
+    while (x < 1640) {
+      var w = o.wmin + r() * (o.wmax - o.wmin), h = o.hmin + r() * (o.hmax - o.hmin);
+      var top = o.baseY - h, gh = w * (0.26 + r() * 0.14);
+      var k = r();
+      var wall = k < 0.45 ? 'url(#brick)' : (k < 0.75 ? '#6e5d4c' : '#4f5a70');
+      var roof = r() < 0.5 ? '#262231' : '#3a2524';
+      out += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + wall + '"/>';
+      out += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="#0a1224" opacity="' + o.dim + '"/>';
+      out += '<polygon points="' + (x - 5).toFixed(1) + ',' + top.toFixed(1) + ' ' + (x + w / 2).toFixed(1) + ',' + (top - gh).toFixed(1) + ' ' + (x + w + 5).toFixed(1) + ',' + top.toFixed(1) + '" fill="' + roof + '"/>';
+      out += '<path d="M' + (x - 5).toFixed(1) + ' ' + (top + 1).toFixed(1) + ' L' + (x + w / 2).toFixed(1) + ' ' + (top - gh - 3).toFixed(1) + ' L' + (x + w + 5).toFixed(1) + ' ' + (top + 1).toFixed(1) + ' L' + (x + w + 5).toFixed(1) + ' ' + (top - 2).toFixed(1) + ' L' + (x + w / 2).toFixed(1) + ' ' + (top - gh - 7).toFixed(1) + ' L' + (x - 5).toFixed(1) + ' ' + (top - 2).toFixed(1) + ' Z" fill="url(#snowG)"/>';
+      out += '<rect x="' + (x - 3).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + (w + 6).toFixed(1) + '" height="4" fill="#d9c9b0" opacity="0.3"/>';
+      if (r() < 0.55) {
+        var cx = x + w * 0.72, cy = top - gh * 0.5;
+        out += '<rect x="' + cx.toFixed(1) + '" y="' + (cy - 14).toFixed(1) + '" width="11" height="26" fill="#33241f"/>';
+        out += '<rect x="' + (cx - 1.5).toFixed(1) + '" y="' + (cy - 17).toFixed(1) + '" width="14" height="4" fill="#e4ecf6"/>';
+        out += '<g transform="translate(' + (cx + 5.5).toFixed(1) + ' ' + (cy - 18).toFixed(1) + ')"><circle class="puff" r="4"/><circle class="puff b" r="4"/><circle class="puff c" r="4"/></g>';
+      }
+      var cols = Math.max(1, Math.floor((w - 16) / 24)), rows = Math.max(1, Math.floor((h - 44) / 34));
+      var cw = (w - 16) / cols, ww = cw * 0.5, wh = 20;
+      for (var ry = 0; ry < rows; ry++) {
+        for (var c = 0; c < cols; c++) {
+          var wx = x + 8 + c * cw + cw * 0.25, wy = top + 14 + ry * 34;
+          if (r() < o.lit) {
+            out += '<rect x="' + (wx - 3).toFixed(1) + '" y="' + (wy - 3).toFixed(1) + '" width="' + (ww + 6).toFixed(1) + '" height="' + (wh + 6).toFixed(1) + '" fill="#ffb457" opacity="0.3" filter="url(#blur6)"/>';
+            out += '<rect ' + (r() < 0.14 ? 'class="win" ' : '') + 'x="' + wx.toFixed(1) + '" y="' + wy.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + wh + '" fill="#ffc26b"/>';
+            out += '<rect x="' + wx.toFixed(1) + '" y="' + wy.toFixed(1) + '" width="3" height="' + wh + '" fill="#7a2c1c" opacity="0.6"/>';
+            out += '<rect x="' + (wx + ww - 3).toFixed(1) + '" y="' + wy.toFixed(1) + '" width="3" height="' + wh + '" fill="#7a2c1c" opacity="0.6"/>';
+            out += '<rect x="' + (wx + ww / 2 - 0.5).toFixed(1) + '" y="' + wy.toFixed(1) + '" width="1" height="' + wh + '" fill="#3a1d10" opacity="0.7"/>';
+          } else {
+            out += '<rect x="' + wx.toFixed(1) + '" y="' + wy.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + wh + '" fill="#0a1020" opacity="0.9"/>';
+          }
+          out += '<rect x="' + (wx - 1).toFixed(1) + '" y="' + (wy - 1).toFixed(1) + '" width="' + (ww + 2).toFixed(1) + '" height="' + (wh + 2).toFixed(1) + '" fill="none" stroke="#1d140f" stroke-width="1.4"/>';
+          out += '<rect x="' + (wx - 2).toFixed(1) + '" y="' + (wy + wh).toFixed(1) + '" width="' + (ww + 4).toFixed(1) + '" height="2.5" fill="#eef4fb"/>';
         }
       }
-      x += w + r() * 6;
+      if (o.door && r() < 0.5) {
+        var dx = x + w / 2 - 7;
+        out += '<rect x="' + dx.toFixed(1) + '" y="' + (o.baseY - 28).toFixed(1) + '" width="14" height="28" fill="#2a1a14"/>';
+        out += '<path d="M' + dx.toFixed(1) + ' ' + (o.baseY - 28).toFixed(1) + ' Q' + (dx + 7).toFixed(1) + ' ' + (o.baseY - 36).toFixed(1) + ' ' + (dx + 14).toFixed(1) + ' ' + (o.baseY - 28).toFixed(1) + ' Z" fill="#ffc26b" filter="url(#glow)"/>';
+      }
+      x += w + 2 + r() * 4;
     }
     return out;
   }
-  $('far').innerHTML = row(650, 90, 170, 11, ['#2a3d5e', '#33476b', '#25365a'], 0.4);
-  $('mid').innerHTML = row(712, 120, 230, 23, ['#3a4f73', '#44597e', '#2f4366', '#4b5f80'], 0.5);
+  $('farH').innerHTML = houseRow({ seed: 11, baseY: 652, wmin: 60, wmax: 100, hmin: 80, hmax: 150, lit: 0.35, dim: 0.35, door: false });
+  $('midH').innerHTML = houseRow({ seed: 23, baseY: 712, wmin: 88, wmax: 132, hmin: 130, hmax: 215, lit: 0.55, dim: 0.22, door: true });
 
-  // Snow depth on the road and sidewalks
-  var rr = rng(41), patches = '';
-  for (var p = 0; p < 30; p++) {
-    patches += '<ellipse cx="' + (rr() * 1600).toFixed(0) + '" cy="' + (742 + rr() * 150).toFixed(0) + '" rx="' + (30 + rr() * 80).toFixed(0) + '" ry="' + (4 + rr() * 6).toFixed(0) + '" fill="#e6eef7" opacity="' + (0.12 + rr() * 0.18).toFixed(2) + '" filter="url(#soft)"/>';
+  // Sidewalk and street texture: snow grain
+  var rg = rng(5), grain = '';
+  for (var g = 0; g < 160; g++) {
+    var gy = 712 + rg() * 180;
+    grain += '<circle cx="' + (rg() * 1600).toFixed(0) + '" cy="' + gy.toFixed(0) + '" r="' + (0.4 + rg() * 0.9).toFixed(1) + '" fill="#fff" opacity="' + (0.1 + rg() * 0.25).toFixed(2) + '"/>';
   }
-  $('roadsnow').innerHTML = patches;
+  $('grain').innerHTML = grain;
 
-  // Snowy pine trees
-  function tree(x, y, s) {
-    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
-      '<rect x="-3" y="-10" width="6" height="12" fill="#3d2b22"/>' +
-      '<polygon points="0,-74 -22,-30 22,-30" fill="#21503f"/>' +
-      '<polygon points="0,-54 -28,-12 28,-12" fill="#1d4736"/>' +
-      '<polygon points="0,-34 -34,6 34,6" fill="#183c2f"/>' +
-      '<polygon points="0,-74 -9,-56 9,-56" fill="#f4f8fc"/>' +
-      '<path d="M-22 -30 L-14 -34 L-8 -30 L0 -36 L8 -30 L14 -34 L22 -30 L16 -26 L8 -28 L0 -24 L-8 -28 L-16 -26 Z" fill="#f4f8fc"/>' +
-      '<path d="M-28 -12 L-18 -18 L-10 -12 L0 -20 L10 -12 L18 -18 L28 -12 L20 -8 L10 -10 L0 -6 L-10 -10 L-20 -8 Z" fill="#f4f8fc"/>' +
-      '</g>';
+  // Snow drifts: soft humps along the building line, gutters and curbs
+  function drift(x, y, w, h) {
+    return '<path d="M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' C' + (x + w * 0.15).toFixed(0) + ' ' + (y - h * 0.9).toFixed(0) + ' ' + (x + w * 0.55).toFixed(0) + ' ' + (y - h).toFixed(0) + ' ' + (x + w * 0.8).toFixed(0) + ' ' + (y - h * 0.5).toFixed(0) + ' S' + (x + w * 0.95).toFixed(0) + ' ' + (y - h * 0.15).toFixed(0) + ' ' + (x + w).toFixed(0) + ' ' + y.toFixed(0) + ' Z" fill="url(#drift)"/>';
   }
-  var trees = '';
-  [[40, 1.0], [150, 0.8], [330, 0.9], [560, 0.85], [1020, 0.8], [1200, 0.95], [1420, 0.85], [1540, 1.0]].forEach(function (t) {
-    trees += tree(t[0], 718, t[1]);
+  var rd = rng(41), dr = '';
+  for (var d = 0; d < 26; d++) {
+    dr += drift(rd() * 1600 - 40, 716 + rd() * 6, 90 + rd() * 120, 6 + rd() * 8);
+  }
+  $('drifts').innerHTML = dr;
+  var fgd = '';
+  var rf = rng(77);
+  for (var f = 0; f < 10; f++) {
+    fgd += drift(rf() * 1600 - 60, 826 + rf() * 40, 140 + rf() * 140, 10 + rf() * 10);
+  }
+  $('fgDrifts').innerHTML = fgd;
+
+  // Snowy pines with layered boughs and a fresh cap on each tier
+  function pine(x, y, s, rr) {
+    var out = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">';
+    out += '<rect x="-3" y="-12" width="6" height="14" fill="#3a2820"/>';
+    for (var t = 0; t < 4; t++) {
+      var yA = -96 + t * 18, yB = yA + 42, hw = 14 + t * 6 + rr() * 3;
+      var col = t % 2 ? '#1c4a38' : '#163a2c';
+      out += '<polygon points="0,' + yA + ' ' + hw.toFixed(1) + ',' + yB + ' ' + (-hw).toFixed(1) + ',' + yB + '" fill="' + col + '"/>';
+      var sy = yA + (yB - yA) * 0.4;
+      out += '<polygon points="0,' + yA + ' ' + (hw * 0.55).toFixed(1) + ',' + sy.toFixed(1) + ' ' + (hw * 0.2).toFixed(1) + ',' + (sy + 3).toFixed(1) + ' 0,' + (sy + 1).toFixed(1) + ' ' + (-hw * 0.2).toFixed(1) + ',' + (sy + 3).toFixed(1) + ' ' + (-hw * 0.55).toFixed(1) + ',' + sy.toFixed(1) + '" fill="#eef4fb"/>';
+    }
+    out += '</g>';
+    return out;
+  }
+  var rt = rng(19), trees = '';
+  [[30, 1.0], [150, 0.85], [330, 0.95], [560, 0.8], [1010, 0.82], [1210, 1.0], [1430, 0.9], [1560, 1.05]].forEach(function (t) {
+    trees += pine(t[0], 726, t[1], rt);
   });
   $('trees').innerHTML = trees;
 
-  // Street lamps with soft pools of light on the snow
+  // Gas lamps with halos and light pools on the snow
   var lamps = '';
-  [120, 480, 860, 1240, 1520].forEach(function (x) {
-    lamps += '<ellipse cx="' + (x + 22) + '" cy="740" rx="90" ry="22" fill="url(#lampGlow)" opacity="0.35"/>';
-    lamps += '<line x1="' + x + '" y1="716" x2="' + x + '" y2="600" stroke="#1d2a40" stroke-width="5"/>';
-    lamps += '<path d="M' + x + ' 600 q 10 -10 22 -4" stroke="#1d2a40" stroke-width="3" fill="none"/>';
-    lamps += '<circle cx="' + (x + 22) + '" cy="598" r="42" fill="url(#lampGlow)"/>';
-    lamps += '<circle cx="' + (x + 22) + '" cy="598" r="5" fill="#fff1c2" filter="url(#glow)"/>';
+  [150, 470, 800, 1130, 1460].forEach(function (x) {
+    lamps += '<ellipse cx="' + (x + 4) + '" cy="738" rx="120" ry="20" fill="url(#lampGlow)" opacity="0.45"/>';
+    lamps += '<rect x="' + (x - 2.5) + '" y="596" width="5" height="122" fill="#141c2e"/>';
+    lamps += '<rect x="' + (x - 8) + '" y="716" width="16" height="6" rx="2" fill="#141c2e"/>';
+    lamps += '<path d="M' + (x - 2) + ' 596 Q' + (x + 12) + ' 584 ' + (x + 16) + ' 590" stroke="#141c2e" stroke-width="2.5" fill="none"/>';
+    lamps += '<circle cx="' + (x + 16) + '" cy="594" r="70" fill="url(#lampGlow)"/>';
+    lamps += '<path d="M' + (x + 10) + ' 588 L' + (x + 22) + ' 588 L' + (x + 20) + ' 602 L' + (x + 12) + ' 602 Z" fill="#2a2030"/>';
+    lamps += '<rect x="' + (x + 12) + '" y="591" width="8" height="9" fill="#ffe7b0" filter="url(#glow)"/>';
   });
   $('lamps').innerHTML = lamps;
 
@@ -332,126 +390,174 @@
   var cross = '';
   [330, 1150].forEach(function (x0) {
     for (var i = 0; i < 7; i++) {
-      cross += '<rect x="' + (x0 + i * 22) + '" y="772" width="12" height="70" fill="#e8eef6" opacity="0.8"/>';
+      cross += '<rect x="' + (x0 + i * 22) + '" y="764" width="12" height="38" fill="#dfe8f4" opacity="0.5"/>';
     }
   });
   $('cross').innerHTML = cross;
 
-  // Snowman: shaded spheres with a soft contact shadow, carrot nose, coal buttons, wool scarf
+  // Snowmen
   function snowman(x, y, s, hat, scarf) {
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
-      '<ellipse cx="4" cy="3" rx="62" ry="11" fill="#0a1222" opacity="0.4" filter="url(#soft)"/>' +
+      '<ellipse cx="4" cy="3" rx="62" ry="11" fill="#0a1222" opacity="0.45" filter="url(#soft)"/>' +
       '<circle cx="0" cy="-38" r="40" fill="url(#ball)"/>' +
       '<circle cx="0" cy="-92" r="30" fill="url(#ball)"/>' +
       '<circle cx="0" cy="-136" r="22" fill="url(#ball)"/>' +
-      '<path d="M-30 -54 Q0 -44 30 -54" stroke="#8aa0bb" stroke-width="1.6" fill="none" opacity="0.55"/>' +
-      '<path d="M-26 -100 Q0 -92 26 -100" stroke="#8aa0bb" stroke-width="1.4" fill="none" opacity="0.5"/>' +
       '<rect x="-18" y="-160" width="36" height="6" rx="2" fill="' + hat + '"/>' +
       '<rect x="-13" y="-182" width="26" height="23" rx="3" fill="' + hat + '"/>' +
       '<rect x="-13" y="-162" width="26" height="4" fill="#c0392b"/>' +
       '<circle cx="-7" cy="-139" r="2.6" fill="#0d0d0d"/><circle cx="7" cy="-139" r="2.6" fill="#0d0d0d"/>' +
+      '<path d="M-8 -130 Q0 -124 8 -130" stroke="#0d0d0d" stroke-width="1.8" fill="none"/>' +
       '<path d="M-3 -131 L20 -125 L-3 -122 Z" fill="#f08a24"/>' +
-      '<path d="M-8 -121 Q0 -116 8 -121" stroke="#0d0d0d" stroke-width="1.8" fill="none"/>' +
       '<path d="M-24 -116 Q0 -108 24 -116 L24 -106 Q0 -98 -24 -106 Z" fill="' + scarf + '"/>' +
       '<rect x="10" y="-104" width="8" height="24" rx="2" fill="' + scarf + '"/>' +
       '<circle cx="0" cy="-96" r="3.2" fill="#0d0d0d"/><circle cx="0" cy="-74" r="3.2" fill="#0d0d0d"/><circle cx="0" cy="-52" r="3.2" fill="#0d0d0d"/>' +
       '<path d="M-26 -84 L-60 -110 M26 -88 L60 -112" stroke="#5a3e2c" stroke-width="4" stroke-linecap="round"/>' +
       '</g>';
   }
-  $('midsnow').innerHTML = snowman(520, 728, 0.6, '#1d2636', '#c0392b') + snowman(1080, 730, 0.58, '#2f3e5c', '#f5d78e');
-  $('fgsnow').innerHTML = snowman(170, 874, 0.95, '#1d2636', '#c0392b') + snowman(1400, 880, 0.85, '#b8323b', '#f5d78e');
+  $('snowmen').innerHTML = snowman(560, 748, 0.56, '#1d2636', '#c0392b') + snowman(1060, 752, 0.54, '#2f3e5c', '#f5d78e');
 
-  // Walking people: anatomical proportions, shaded coats,
-  // jointed legs and arms that swing from hip and shoulder, knees that bend on the lift
+  // Pedestrians: side profile, so the body, head and legs face the direction of travel.
+  // The whole figure is drawn facing +x and mirrored with scale(dir, 1).
   var PALS = [
-    { coat: '#7d2a31', scarf: '#c9a04b', hat: '#2f3e5c', pants: '#23272f', hair: '#3b2a20', skin: 'skin', tall: 1 },
-    { coat: '#2f5446', scarf: '#8e2b2b', hat: '#d9b460', pants: '#2e2e33', hair: '#1c1a18', skin: 'skin', tall: 0.96 },
-    { coat: '#34507a', scarf: '#e9eef7', hat: '#6e1f25', pants: '#1c2430', hair: '#a88b6c', skin: 'skin', tall: 1.03 },
-    { coat: '#4d3f63', scarf: '#2f8a6a', hat: '#e9eef7', pants: '#25282f', hair: '#2b2220', skin: 'skin', tall: 0.98 },
-    { coat: '#8a5a2b', scarf: '#2f3e5c', hat: '#2a2a2a', pants: '#30302e', hair: '#6a4a33', skin: 'skin', tall: 1.01 },
-    { coat: '#2b2f3a', scarf: '#b8323b', hat: '#a86d32', pants: '#1a1d26', hair: '#141210', skin: 'skin', tall: 0.94 }
+    { coat: '#7d2a31', scarf: '#c9a04b', hat: '#2f3e5c', hat2: '#e8c46a', pants: '#23272f', hair: '#3b2a20', pom: true },
+    { coat: '#2f5446', scarf: '#8e2b2b', hat: '#d9b460', hat2: '#8e2b2b', pants: '#2e2e33', hair: '#1c1a18', pom: false },
+    { coat: '#34507a', scarf: '#e9eef7', hat: '#6e1f25', hat2: '#e9eef7', pants: '#1c2430', hair: '#a88b6c', pom: false },
+    { coat: '#4d3f63', scarf: '#2f8a6a', hat: '#e9eef7', hat2: '#2f8a6a', pants: '#25282f', hair: '#2b2220', pom: true },
+    { coat: '#8a5a2b', scarf: '#2f3e5c', hat: '#2a2a2a', hat2: '#2f3e5c', pants: '#30302e', hair: '#6a4a33', pom: false },
+    { coat: '#2b2f3a', scarf: '#b8323b', hat: '#a86d32', hat2: '#b8323b', pants: '#1a1d26', hair: '#141210', pom: false }
   ];
-  function limb(len, w, color) {
-    return '<rect x="' + (-w / 2) + '" y="0" width="' + w + '" height="' + len + '" rx="' + (w / 2) + '" fill="' + color + '"/>';
+  var DOGS = ['#c8995f', '#2c2420', '#e2d2b4'];
+  var SKIN = '#e9bfa0', BOOT = '#1a1410';
+
+  function legSVG(pants, shinClass) {
+    return '<rect x="-3.5" y="0" width="7" height="23" rx="3" fill="' + pants + '"/>' +
+      '<g class="' + shinClass + '" transform="translate(0 22)">' +
+      '<rect x="-3" y="0" width="6" height="21" rx="2.5" fill="' + pants + '"/>' +
+      '<path d="M-3.5 19 L5.5 19 L6.5 23.5 Q6.5 25.5 4 25.5 L-3.5 25.5 Z" fill="' + BOOT + '"/>' +
+      '</g>';
   }
-  function personSVG(p) {
-    // Local units: feet at y=0, hips at y=-46, shoulders at y=-80, head top at y=-100
-    var skin = 'url(#skin)';
-    return '<g class="walker"><g class="bob">' +
-      '<ellipse cx="0" cy="2" rx="11" ry="2.6" fill="#06101e" opacity="0.45"/>' +
-      '<g class="armB" transform="translate(-8 -76)"><g class="aU">' + limb(18, 6, p.coat) +
-        '<g class="aF" transform="translate(0 18)">' + limb(15, 5, p.coat) + '<circle cx="0" cy="16" r="2.6" fill="#b98a6a"/></g></g></g>' +
-      '<g class="legB" transform="translate(-4 -46)"><g class="lT">' + limb(23, 8, p.pants) +
-        '<g class="lS" transform="translate(0 23)">' + limb(22, 7, p.pants) +
-        '<path d="M-5 19 L5 19 L6 24 L-6 24 Z" fill="#15110e" transform="translate(-1 0)"/></g></g></g>' +
-      '<path d="M-11 -80 Q0 -84 11 -80 L13 -58 L14 -44 Q0 -40 -14 -44 L-13 -58 Z" fill="' + p.coat + '"/>' +
-      '<path d="M-11 -80 Q0 -84 11 -80 L13 -58 L14 -44 Q0 -40 -14 -44 L-13 -58 Z" fill="url(#coatShade)"/>' +
-      '<path d="M0 -78 L0 -46" stroke="#000" stroke-opacity="0.25" stroke-width="0.8"/>' +
-      '<rect x="-8" y="-62" width="5" height="1.6" fill="#000" opacity="0.35"/>' +
-      '<rect x="-14" y="-45" width="28" height="2" fill="#000" opacity="0.2"/>' +
-      '<rect x="-4.5" y="-88" width="9" height="6" fill="' + skin + '"/>' +
-      '<path d="M-10 -86 Q0 -80 10 -86 L11 -79 Q0 -73 -11 -79 Z" fill="' + p.scarf + '"/>' +
-      '<rect x="6" y="-80" width="4" height="12" rx="1.5" fill="' + p.scarf + '" transform="rotate(-6 8 -80)"/>' +
-      '<ellipse cx="0" cy="-94" rx="6" ry="7.2" fill="' + skin + '"/>' +
-      '<path d="M-6.3 -97 Q-6 -104 0 -104 Q6 -104 6.3 -97 Q4 -101 0 -101 Q-4 -101 -6.3 -97 Z" fill="' + p.hair + '"/>' +
-      '<circle cx="-2.3" cy="-94" r="0.7" fill="#1a1412"/><circle cx="2.3" cy="-94" r="0.7" fill="#1a1412"/>' +
-      '<path d="M-1.4 -90.5 Q0 -89.6 1.4 -90.5" stroke="#8a5a46" stroke-width="0.6" fill="none"/>' +
-      '<path d="M-8 -99 Q0 -110 8 -99 L8 -97 L-8 -97 Z" fill="' + p.hat + '"/>' +
-      '<rect x="-8.5" y="-98.5" width="17" height="2.4" rx="1" fill="' + p.hat + '"/>' +
-      '<g class="legF" transform="translate(4 -46)"><g class="lT">' + limb(23, 8, p.pants) +
-        '<g class="lS" transform="translate(0 23)">' + limb(22, 7, p.pants) +
-        '<path d="M-5 19 L5 19 L6 24 L-6 24 Z" fill="#15110e" transform="translate(-1 0)"/></g></g></g>' +
-      '<g class="armF" transform="translate(8 -76)"><g class="aU">' + limb(18, 6, p.coat) +
-        '<g class="aF" transform="translate(0 18)">' + limb(15, 5, p.coat) + '<circle cx="0" cy="16" r="2.6" fill="#b98a6a"/></g></g></g>' +
-      '</g></g>';
+  function armSVG(coat) {
+    return '<rect x="-2.6" y="0" width="5.2" height="17" rx="2.6" fill="' + coat + '"/>' +
+      '<rect x="-2.2" y="15" width="4.4" height="14" rx="2.2" fill="' + coat + '"/>' +
+      '<circle cx="0" cy="29.5" r="2.5" fill="' + SKIN + '"/>';
   }
+  function dogSVG(col) {
+    return '<g class="dog">' +
+      '<rect x="37" y="-13" width="3" height="13" rx="1.5" fill="' + col + '" opacity="0.7"/>' +
+      '<rect x="42" y="-13" width="3" height="13" rx="1.5" fill="' + col + '" opacity="0.7"/>' +
+      '<path d="M30 -21 Q25 -31 29 -34" stroke="' + col + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="40" cy="-17" rx="13" ry="6.5" fill="' + col + '"/>' +
+      '<g class="dLB" transform="translate(36 -13)"><rect x="-1.6" y="0" width="3.2" height="13" rx="1.5" fill="' + col + '"/></g>' +
+      '<g class="dLF" transform="translate(48 -13)"><rect x="-1.6" y="0" width="3.2" height="13" rx="1.5" fill="' + col + '"/></g>' +
+      '<ellipse cx="51" cy="-24" rx="6" ry="5" fill="' + col + '"/>' +
+      '<ellipse cx="56.5" cy="-22.5" rx="3.2" ry="2.2" fill="' + col + '"/>' +
+      '<circle cx="59" cy="-23" r="1" fill="#000"/>' +
+      '<ellipse cx="48.5" cy="-29.5" rx="2.2" ry="4" fill="#1d1612"/>' +
+      '<circle cx="53" cy="-25" r="0.7" fill="#000"/>' +
+      '<rect x="47" y="-28" width="2" height="6" fill="#b8323b"/>' +
+      '</g>';
+  }
+  function personSVG(type, pal) {
+    var bundled = type === 'bundled';
+    var torso = bundled
+      ? 'M-8.5 -81 Q0 -85 8.5 -81 L10.5 -46 L-10.5 -46 Z'
+      : 'M-6.5 -81 Q0 -84.5 6.5 -81 L8.5 -46 L-8.5 -46 Z';
+    var s = '<g class="w">';
+    s += '<ellipse cx="0" cy="1.5" rx="13" ry="2.6" fill="#050b18" opacity="0.5"/>';
+    s += '<g class="armB">' + armSVG(pal.coat) + '</g>';
+    s += '<g class="legB">' + legSVG(pal.pants, 'shB') + '</g>';
+    if (type === 'dog') { s += dogSVG(DOGS[(pal.coat.length + 2) % DOGS.length]); }
+    s += '<g class="body">';
+    s += '<path d="' + torso + '" fill="' + pal.coat + '"/>';
+    s += '<path d="M0 -82 L0 -46" stroke="#000" stroke-opacity="0.18" stroke-width="1"/>';
+    s += '<circle cx="2" cy="-70" r="0.9" fill="#000" opacity="0.35"/><circle cx="2" cy="-60" r="0.9" fill="#000" opacity="0.35"/><circle cx="2" cy="-50" r="0.9" fill="#000" opacity="0.35"/>';
+    s += '<rect x="-9" y="-48" width="19" height="2" fill="#000" opacity="0.2"/>';
+    s += '<rect x="-2.5" y="-88" width="5.5" height="6" fill="' + SKIN + '"/>';
+    s += '<ellipse cx="1" cy="-94" rx="6" ry="7" fill="' + SKIN + '"/>';
+    s += '<path d="M-5.5 -95 Q-6 -104 1 -104.5 Q6.5 -103.5 6.5 -97 Q3 -100.5 -1 -99 Q-3 -96 -5.5 -95 Z" fill="' + pal.hair + '"/>';
+    s += '<circle cx="4" cy="-94.5" r="0.8" fill="#14100e"/>';
+    s += '<circle cx="4" cy="-91" r="1.4" fill="#e08a7a" opacity="0.5"/>';
+    s += '<path d="M3 -90.5 Q5 -89 6.2 -91" stroke="#6d3d2f" stroke-width="0.6" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M-6.5 -98 Q-6.5 -108.5 1 -108.5 Q7.5 -108 7.5 -98 Z" fill="' + pal.hat + '"/>';
+    s += '<rect x="-7" y="-99.5" width="15" height="2.6" rx="1" fill="' + pal.hat2 + '"/>';
+    if (pal.pom) { s += '<circle cx="1" cy="-109.5" r="2.6" fill="' + pal.hat2 + '"/>'; }
+    s += '<path d="M-6 -86 Q1 -80 8 -86 L9 -79 Q1 -73 -7 -80 Z" fill="' + pal.scarf + '"/>';
+    if (bundled) { s += '<path d="M-5.5 -93 Q1 -88.5 7.5 -93 L7.5 -89 Q1 -84 -5.5 -89 Z" fill="' + pal.scarf + '"/>'; }
+    s += '<rect x="-8" y="-82" width="4" height="10" rx="1.5" fill="' + pal.scarf + '" transform="rotate(8 -6 -80)"/>';
+    s += '</g>';
+    s += '<g class="legF">' + legSVG(pal.pants, 'shF') + '</g>';
+    s += '<g class="armF">' + armSVG(pal.coat) + '</g>';
+    if (type === 'gift') {
+      s += '<g class="gift"><rect x="22" y="-73" width="16" height="12" rx="1" fill="#b3282f"/><rect x="28.5" y="-73" width="3" height="12" fill="#f5d78e"/><rect x="22" y="-68" width="16" height="2" fill="#f5d78e"/></g>';
+    }
+    if (type === 'dog') {
+      s += '<path d="M22 -52 Q36 -44 46 -31" stroke="#3a2a20" stroke-width="1" fill="none"/>';
+    }
+    s += '</g>';
+    return s;
+  }
+
   var walkersLayer = $('walkers');
   var lanes = [
-    { y: 724, s: 1.05, n: 3 },
-    { y: 780, s: 1.2, n: 2 },
-    { y: 846, s: 1.38, n: 3 }
+    { y: 732, s: 1.0, types: ['walk', 'gift', 'walk'] },
+    { y: 796, s: 1.18, types: ['dog', 'walk'] },
+    { y: 862, s: 1.34, types: ['bundled', 'walk'] }
   ];
   var rw = rng(99), walkers = [], pi = 0;
   lanes.forEach(function (lane) {
-    for (var i = 0; i < lane.n; i++) {
+    lane.types.forEach(function (type) {
       var pal = PALS[pi++ % PALS.length];
       var holder = document.createElementNS(NS, 'g');
-      holder.innerHTML = personSVG(pal);
+      holder.innerHTML = personSVG(type, pal);
       var el = holder.firstChild;
       walkersLayer.appendChild(el);
+      var static_ = type === 'gift' || type === 'dog';
       walkers.push({
-        el: el,
-        bob: el.querySelector('.bob'),
+        el: el, type: type,
+        body: el.querySelector('.body'),
         legF: el.querySelector('.legF'), legB: el.querySelector('.legB'),
+        shF: el.querySelector('.shF'), shB: el.querySelector('.shB'),
         armF: el.querySelector('.armF'), armB: el.querySelector('.armB'),
-        lSF: el.querySelector('.legF .lS'), lSB: el.querySelector('.legB .lS'),
+        dLF: el.querySelector('.dLF'), dLB: el.querySelector('.dLB'),
         x: rw() * 1600,
-        y: lane.y + (rw() * 6 - 3),
-        s: lane.s * pal.tall,
+        y: lane.y + (rw() * 4 - 2),
+        s: lane.s,
         dir: rw() < 0.5 ? 1 : -1,
-        speed: 0.45 + rw() * 0.35,
-        phase: rw() * Math.PI * 2
+        speed: 0.4 + rw() * 0.3,
+        phase: rw() * Math.PI * 2,
+        staticArms: static_
       });
-    }
+    });
   });
 
-  function placeWalker(w) {
+  function place(w) {
     w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (w.dir * w.s).toFixed(3) + ' ' + w.s.toFixed(3) + ')');
   }
   function pose(w) {
-    var a = w.phase;
-    var swing = Math.sin(a) * 24;
-    var kneeF = Math.max(0, Math.sin(a + Math.PI / 2)) * 20;
-    var kneeB = Math.max(0, Math.sin(a - Math.PI / 2 + Math.PI)) * 20;
-    w.legF.setAttribute('transform', 'translate(4 -46) rotate(' + swing.toFixed(1) + ')');
-    w.legB.setAttribute('transform', 'translate(-4 -46) rotate(' + (-swing).toFixed(1) + ')');
-    w.lSF.setAttribute('transform', 'translate(0 23) rotate(' + (-kneeF).toFixed(1) + ')');
-    w.lSB.setAttribute('transform', 'translate(0 23) rotate(' + (-kneeB).toFixed(1) + ')');
-    w.armF.setAttribute('transform', 'translate(8 -76) rotate(' + (-swing * 0.7).toFixed(1) + ')');
-    w.armB.setAttribute('transform', 'translate(-8 -76) rotate(' + (swing * 0.7).toFixed(1) + ')');
-    w.bob.setAttribute('transform', 'translate(0 ' + (-Math.abs(Math.cos(a)) * 1.4).toFixed(2) + ')');
+    var p = w.phase;
+    var sw = Math.sin(p) * 22;
+    w.legF.setAttribute('transform', 'translate(3 -46) rotate(' + (-sw).toFixed(1) + ')');
+    w.legB.setAttribute('transform', 'translate(-3 -46) rotate(' + sw.toFixed(1) + ')');
+    w.shF.setAttribute('transform', 'translate(0 22) rotate(' + (16 * Math.max(0, Math.cos(p))).toFixed(1) + ')');
+    w.shB.setAttribute('transform', 'translate(0 22) rotate(' + (16 * Math.max(0, -Math.cos(p))).toFixed(1) + ')');
+    var bob = -Math.abs(Math.cos(p)) * 1.2;
+    w.body.setAttribute('transform', 'translate(0 ' + bob.toFixed(2) + ') rotate(3 0 -46)');
+    if (w.type === 'gift') {
+      w.armF.setAttribute('transform', 'translate(2 -76) rotate(-65)');
+      w.armB.setAttribute('transform', 'translate(-2 -76) rotate(-62)');
+    } else if (w.type === 'dog') {
+      w.armF.setAttribute('transform', 'translate(2 -76) rotate(-40)');
+      w.armB.setAttribute('transform', 'translate(-2 -76) rotate(' + (-0.55 * sw).toFixed(1) + ')');
+    } else {
+      w.armF.setAttribute('transform', 'translate(2 -76) rotate(' + (0.55 * sw).toFixed(1) + ')');
+      w.armB.setAttribute('transform', 'translate(-2 -76) rotate(' + (-0.55 * sw).toFixed(1) + ')');
+    }
+    if (w.dLF) {
+      w.dLF.setAttribute('transform', 'translate(48 -13) rotate(' + (12 * Math.sin(p + 0.6)).toFixed(1) + ')');
+      w.dLB.setAttribute('transform', 'translate(36 -13) rotate(' + (-12 * Math.sin(p + 0.6)).toFixed(1) + ')');
+    }
   }
-  walkers.forEach(function (w) { placeWalker(w); pose(w); });
+  walkers.forEach(function (w) { place(w); pose(w); });
 
   var last = performance.now();
   function walk(now) {
@@ -459,10 +565,10 @@
     last = now;
     walkers.forEach(function (w) {
       w.x += w.dir * w.speed * dt;
-      w.phase += 0.16 * dt;
+      w.phase += 0.14 * dt;
       if (w.x > 1700) w.x = -100;
       if (w.x < -100) w.x = 1700;
-      placeWalker(w);
+      place(w);
       pose(w);
     });
     if (!reduceMotion) requestAnimationFrame(walk);
@@ -473,7 +579,7 @@
   var canvas = $('snow');
   var ctx = canvas.getContext('2d');
   var flakes = [];
-  var COUNT = window.innerWidth < 600 ? 80 : 150;
+  var COUNT = window.innerWidth < 600 ? 80 : 140;
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -485,11 +591,11 @@
     return {
       x: Math.random() * window.innerWidth,
       y: initial ? Math.random() * window.innerHeight : -10,
-      r: Math.random() * 2.2 + 0.8,
+      r: Math.random() * 2.0 + 0.7,
       vy: Math.random() * 0.6 + 0.3,
       vx: Math.random() * 0.4 - 0.2,
       drift: Math.random() * Math.PI * 2,
-      alpha: Math.random() * 0.5 + 0.4
+      alpha: Math.random() * 0.5 + 0.35
     };
   }
   function init() {
