@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Christmas Eve Countdown</title>
 <style>
-  :root { --gold: #f5d78e; --red: #e4474f; --green: #3ecf8e; --bg: #07090f; }
+  :root { --gold: #f5d78e; --green: #3ecf8e; --bg: #07090f; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body {
-    background: radial-gradient(ellipse at top, #13203a 0%, var(--bg) 60%) fixed;
+    background: #0b1424;
     color: #f3f5fa;
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     overflow-x: hidden;
@@ -19,27 +19,242 @@
     align-items: center;
     padding: 40px 16px;
   }
-  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  /* Winter city scene, fixed behind everything */
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  /* Soft darkening so the countdown stays readable over the scene */
+  .veil { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(7,9,15,0.25) 0%, rgba(7,9,15,0.55) 55%, rgba(7,9,15,0.8) 100%); }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
   main { position: relative; z-index: 1; width: 100%; max-width: 1100px; text-align: center; }
   .eyebrow { letter-spacing: 0.35em; text-transform: uppercase; font-size: 0.8rem; color: var(--green); margin-bottom: 12px; }
-  h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 600; margin-bottom: 8px; }
-  .target { color: #9aa6bd; margin-bottom: 36px; font-size: 0.95rem; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 600; margin-bottom: 8px; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .target { color: #c9d3e6; margin-bottom: 36px; font-size: 0.95rem; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
   .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  .unit { background: rgba(255,255,255,0.03); border: 1px solid rgba(245,215,142,0.18); border-radius: 18px; padding: 20px 8px; backdrop-filter: blur(6px); }
+  .unit { background: rgba(8,12,22,0.55); border: 1px solid rgba(245,215,142,0.22); border-radius: 18px; padding: 20px 8px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .num { font-size: clamp(3rem, 12vw, 9rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; background: linear-gradient(180deg, #fff 0%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .label { margin-top: 10px; text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.75rem; color: #9aa6bd; }
+  .label { margin-top: 10px; text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.75rem; color: #b5c0d6; }
   .status { margin-top: 24px; font-size: 1.1rem; color: var(--gold); min-height: 1.5em; }
   .videos { margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
-  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; }
+  .card { background: rgba(8,12,22,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; overflow: hidden; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .card h2 { font-size: 0.9rem; font-weight: 600; padding: 14px 16px; color: #cfd6e6; text-align: left; letter-spacing: 0.05em; }
   .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; }
   .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  footer { margin-top: 40px; font-size: 0.8rem; color: #5d6780; }
+  footer { margin-top: 40px; font-size: 0.8rem; color: #8d98b0; }
   @media (max-width: 560px) { .clock { gap: 8px; } .unit { padding: 14px 4px; border-radius: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .win { animation: none !important; } }
+  .win { animation: flicker 4.2s ease-in-out infinite; }
+  .win.b { animation-duration: 6.1s; animation-delay: -2s; }
+  .win.c { animation-duration: 3.3s; animation-delay: -1s; }
+  @keyframes flicker { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+  .twinkle { animation: twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
 </style>
 </head>
 <body>
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1330"/>
+      <stop offset="0.6" stop-color="#1d3358"/>
+      <stop offset="1" stop-color="#3a5577"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9e6f2"/>
+      <stop offset="1" stop-color="#8fa6c0"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef4fa"/>
+      <stop offset="1" stop-color="#b9c9db"/>
+    </linearGradient>
+    <linearGradient id="castle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9eef7"/>
+      <stop offset="1" stop-color="#a9b8cc"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8323b"/>
+      <stop offset="1" stop-color="#7d1f27"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 12 H24 M0 0 H24 M12 0 V12 M0 6 H24" stroke="#8c9db3" stroke-width="1" fill="none" opacity="0.5"/>
+    </pattern>
+  </defs>
+
+  <!-- Sky and stars -->
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g fill="#ffffff">
+    <circle class="twinkle" cx="140" cy="90" r="1.6"/>
+    <circle class="twinkle" cx="320" cy="200" r="1.2" style="animation-delay:-1s"/>
+    <circle class="twinkle" cx="520" cy="60" r="1.8" style="animation-delay:-2s"/>
+    <circle class="twinkle" cx="700" cy="150" r="1.1" style="animation-delay:-0.5s"/>
+    <circle class="twinkle" cx="980" cy="80" r="1.5" style="animation-delay:-1.7s"/>
+    <circle class="twinkle" cx="1180" cy="210" r="1.2" style="animation-delay:-2.4s"/>
+    <circle class="twinkle" cx="1360" cy="110" r="1.8" style="animation-delay:-0.8s"/>
+    <circle class="twinkle" cx="1480" cy="260" r="1.1" style="animation-delay:-1.3s"/>
+    <circle class="twinkle" cx="230" cy="320" r="1" style="animation-delay:-2.9s"/>
+    <circle class="twinkle" cx="1060" cy="300" r="1" style="animation-delay:-0.2s"/>
+  </g>
+
+  <!-- Distant hills -->
+  <path d="M0 560 Q180 470 380 530 T780 520 T1200 500 T1600 540 V900 H0 Z" fill="#2c4466" opacity="0.9"/>
+  <path d="M0 600 Q260 520 520 585 T1050 575 T1600 590 V900 H0 Z" fill="url(#hill1)"/>
+
+  <!-- Santa's grand castle (backdrop) -->
+  <g id="castle-group">
+    <ellipse cx="800" cy="420" rx="420" ry="300" fill="url(#halo)"/>
+    <rect x="540" y="330" width="90" height="290" fill="url(#castle)"/>
+    <rect x="970" y="330" width="90" height="290" fill="url(#castle)"/>
+    <rect x="735" y="170" width="130" height="450" fill="url(#castle)"/>
+    <rect x="600" y="430" width="400" height="190" fill="url(#castle)"/>
+    <rect x="600" y="430" width="400" height="190" fill="url(#brick)"/>
+    <g fill="#c7d3e3">
+      <rect x="540" y="310" width="16" height="22"/><rect x="562" y="310" width="16" height="22"/><rect x="584" y="310" width="16" height="22"/><rect x="606" y="310" width="16" height="22"/>
+      <rect x="970" y="310" width="16" height="22"/><rect x="992" y="310" width="16" height="22"/><rect x="1014" y="310" width="16" height="22"/><rect x="1036" y="310" width="16" height="22"/>
+      <rect x="735" y="150" width="16" height="22"/><rect x="757" y="150" width="16" height="22"/><rect x="779" y="150" width="16" height="22"/><rect x="801" y="150" width="16" height="22"/><rect x="823" y="150" width="16" height="22"/><rect x="845" y="150" width="16" height="22"/>
+    </g>
+    <polygon points="530,310 585,200 640,310" fill="url(#roof)"/>
+    <polygon points="960,310 1015,200 1070,310" fill="url(#roof)"/>
+    <polygon points="725,150 800,20 875,150" fill="url(#roof)"/>
+    <polygon points="590,430 800,360 1010,430" fill="url(#roof)" opacity="0.9"/>
+    <path d="M800 -6 l6 14 15 1 -12 9 4 15 -13 -8 -13 8 4 -15 -12 -9 15 -1 z" fill="#ffd27a" filter="url(#glow)"/>
+    <path d="M770 620 V560 Q800 528 830 560 V620 Z" fill="#3b2a24"/>
+    <path d="M770 620 V560 Q800 528 830 560 V620" fill="none" stroke="#ffd27a" stroke-width="3" filter="url(#glow)"/>
+    <g fill="#ffd27a" filter="url(#glow)">
+      <path class="win" d="M560 360 h14 v20 h-14 z M560 420 h14 v20 h-14 z M600 360 h14 v20 h-14 z" />
+      <path class="win b" d="M1000 360 h14 v20 h-14 z M1000 420 h14 v20 h-14 z M1040 360 h14 v20 h-14 z"/>
+      <path class="win c" d="M762 230 h16 v26 h-16 z M822 230 h16 v26 h-16 z M762 300 h16 v26 h-16 z M822 300 h16 v26 h-16 z"/>
+      <path class="win" d="M640 470 h24 v34 h-24 z M700 470 h24 v34 h-24 z M900 470 h24 v34 h-24 z M960 470 h24 v34 h-24 z"/>
+      <path class="win b" d="M640 530 h24 v34 h-24 z M900 530 h24 v34 h-24 z"/>
+      <path class="win c" d="M680 395 a16 16 0 0 1 32 0 v4 h-32 z M872 395 a16 16 0 0 1 32 0 v4 h-32 z"/>
+      <path class="win" d="M786 380 a14 14 0 0 1 28 0 v26 h-28 z"/>
+    </g>
+    <g fill="#ffffff" opacity="0.9">
+      <path d="M525 312 Q585 290 645 312 L640 318 Q585 300 530 318 Z"/>
+      <path d="M955 312 Q1015 290 1075 312 L1070 318 Q1015 300 960 318 Z"/>
+      <path d="M720 152 Q800 128 880 152 L875 158 Q800 138 725 158 Z"/>
+    </g>
+  </g>
+
+  <!-- Snowy ground / plaza -->
+  <path d="M0 640 Q400 610 800 625 T1600 630 V900 H0 Z" fill="url(#ground)"/>
+
+  <!-- Village houses left and right -->
+  <g id="houses">
+    <rect x="40" y="520" width="150" height="130" fill="#dfe8f2"/>
+    <polygon points="30,525 115,440 200,525" fill="#4a5f7e"/>
+    <path d="M30 525 Q115 505 200 525 L200 532 Q115 512 30 532 Z" fill="#fff"/>
+    <rect x="100" y="590" width="30" height="60" fill="#5c3f33"/>
+    <rect x="58" y="555" width="26" height="24" fill="#ffd27a" class="win"/>
+    <rect x="150" y="555" width="26" height="24" fill="#ffd27a" class="win b"/>
+
+    <rect x="220" y="560" width="120" height="90" fill="#c9d6e6"/>
+    <polygon points="210,565 280,500 350,565" fill="#7d1f27"/>
+    <path d="M210 565 Q280 548 350 565 L350 571 Q280 554 210 571 Z" fill="#fff"/>
+    <rect x="262" y="610" width="26" height="40" fill="#5c3f33"/>
+    <rect x="235" y="585" width="20" height="20" fill="#ffd27a" class="win c"/>
+
+    <rect x="1290" y="520" width="150" height="130" fill="#dfe8f2"/>
+    <polygon points="1280,525 1365,440 1450,525" fill="#4a5f7e"/>
+    <path d="M1280 525 Q1365 505 1450 525 L1450 532 Q1365 512 1280 532 Z" fill="#fff"/>
+    <rect x="1350" y="590" width="30" height="60" fill="#5c3f33"/>
+    <rect x="1308" y="555" width="26" height="24" fill="#ffd27a" class="win c"/>
+    <rect x="1400" y="555" width="26" height="24" fill="#ffd27a" class="win"/>
+
+    <rect x="1230" y="580" width="120" height="80" fill="#c9d6e6"/>
+    <polygon points="1220,585 1290,520 1360,585" fill="#7d1f27"/>
+    <path d="M1220 585 Q1290 568 1360 585 L1360 591 Q1290 574 1220 591 Z" fill="#fff"/>
+    <rect x="1272" y="625" width="26" height="36" fill="#5c3f33"/>
+    <rect x="1245" y="600" width="20" height="20" fill="#ffd27a" class="win b"/>
+  </g>
+
+  <!-- Pine trees -->
+  <g id="trees" fill="#2e5a4c">
+    <polygon points="20,650 60,560 100,650"/>
+    <polygon points="110,660 140,600 170,660"/>
+    <polygon points="1490,650 1530,560 1570,650"/>
+    <polygon points="1420,665 1450,605 1480,665"/>
+    <polygon points="380,640 405,590 430,640"/>
+    <polygon points="1180,645 1200,600 1220,645"/>
+  </g>
+  <g fill="#ffffff" opacity="0.85">
+    <path d="M40 585 l20 -8 l20 8 l-20 4 z"/>
+    <path d="M1510 585 l20 -8 l20 8 l-20 4 z"/>
+    <path d="M392 615 l13 -5 l13 5 l-13 3 z"/>
+  </g>
+
+  <!-- Sidewalk with lamp posts -->
+  <path d="M0 705 H1600 V745 H0 Z" fill="#d7e2ee"/>
+  <path d="M0 745 H1600 V760 H0 Z" fill="#9fb2c8" opacity="0.7"/>
+  <g stroke="#2a3a52" stroke-width="5" fill="none">
+    <line x1="300" y1="640" x2="300" y2="705"/>
+    <line x1="1300" y1="640" x2="1300" y2="705"/>
+  </g>
+  <g fill="#ffd27a" filter="url(#glow)">
+    <circle cx="300" cy="636" r="8"/>
+    <circle cx="1300" cy="636" r="8"/>
+  </g>
+  <g fill="#ffd27a" opacity="0.18">
+    <circle cx="300" cy="650" r="60"/>
+    <circle cx="1300" cy="650" r="60"/>
+  </g>
+
+  <!-- Snowmen -->
+  <g id="snowmen">
+    <g transform="translate(180 700)">
+      <circle cx="0" cy="-70" r="20" fill="#ffffff"/>
+      <circle cx="0" cy="-30" r="28" fill="#ffffff"/>
+      <circle cx="0" cy="5" r="36" fill="#ffffff"/>
+      <rect x="-22" y="-100" width="44" height="6" fill="#222"/>
+      <rect x="-14" y="-124" width="28" height="26" fill="#222"/>
+      <polygon points="-6,-72 6,-72 0,-62" fill="#f08a24"/>
+      <circle cx="-6" cy="-74" r="2.2" fill="#111"/><circle cx="6" cy="-74" r="2.2" fill="#111"/>
+      <circle cx="-5" cy="-34" r="3" fill="#111"/><circle cx="5" cy="-34" r="3" fill="#111"/>
+      <circle cx="0" cy="0" r="3" fill="#111"/><circle cx="0" cy="18" r="3" fill="#111"/>
+      <path d="M-18 -20 L-34 -36 M18 -20 L36 -40" stroke="#4a3426" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-14 -126 L14 -126" stroke="#c0392b" stroke-width="5"/>
+    </g>
+    <g transform="translate(1420 698) scale(0.85)">
+      <circle cx="0" cy="-70" r="20" fill="#ffffff"/>
+      <circle cx="0" cy="-30" r="28" fill="#ffffff"/>
+      <circle cx="0" cy="5" r="36" fill="#ffffff"/>
+      <rect x="-22" y="-100" width="44" height="6" fill="#222"/>
+      <rect x="-14" y="-124" width="28" height="26" fill="#222"/>
+      <polygon points="-6,-72 6,-72 0,-62" fill="#f08a24"/>
+      <circle cx="-6" cy="-74" r="2.2" fill="#111"/><circle cx="6" cy="-74" r="2.2" fill="#111"/>
+      <circle cx="-5" cy="-34" r="3" fill="#111"/><circle cx="5" cy="-34" r="3" fill="#111"/>
+      <circle cx="0" cy="0" r="3" fill="#111"/><circle cx="0" cy="18" r="3" fill="#111"/>
+    </g>
+    <g transform="translate(560 745) scale(0.6)">
+      <circle cx="0" cy="-70" r="20" fill="#ffffff"/>
+      <circle cx="0" cy="-30" r="28" fill="#ffffff"/>
+      <circle cx="0" cy="5" r="36" fill="#ffffff"/>
+      <rect x="-14" y="-124" width="28" height="26" fill="#222"/>
+      <polygon points="-6,-72 6,-72 0,-62" fill="#f08a24"/>
+      <circle cx="-5" cy="-34" r="3" fill="#111"/><circle cx="5" cy="-34" r="3" fill="#111"/>
+    </g>
+    <g transform="translate(1060 748) scale(0.7)">
+      <circle cx="0" cy="-70" r="20" fill="#ffffff"/>
+      <circle cx="0" cy="-30" r="28" fill="#ffffff"/>
+      <circle cx="0" cy="5" r="36" fill="#ffffff"/>
+      <rect x="-14" y="-124" width="28" height="26" fill="#222"/>
+      <polygon points="-6,-72 6,-72 0,-62" fill="#f08a24"/>
+      <circle cx="-5" cy="-34" r="3" fill="#111"/><circle cx="5" cy="-34" r="3" fill="#111"/>
+    </g>
+  </g>
+
+  <!-- Walking townsfolk are inserted here by script -->
+  <g id="walkers"></g>
+</svg>
+<div class="veil"></div>
 <canvas id="snow" aria-hidden="true"></canvas>
+
 <main>
   <div class="eyebrow">Countdown</div>
   <h1>Until Christmas Eve</h1>
@@ -65,7 +280,7 @@
 </main>
 <script>
 (function () {
-  // Christmas Eve 2026, 20:00 Paris time (CET, UTC+1)
+  // Countdown: Christmas Eve 2026, 20:00 Paris time (CET, UTC+1)
   var TARGET = Date.parse("2026-12-24T20:00:00+01:00");
   var $ = function (id) { return document.getElementById(id); };
   var pad = function (n) { return String(n).padStart(2, "0"); };
@@ -87,11 +302,82 @@
   tick();
   setInterval(tick, 1000);
 
-  // Lightweight 2D falling snow
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Walking townsfolk along the sidewalk (SVG sprites, viewBox units)
+  var NS = 'http://www.w3.org/2000/svg';
+  var walkersLayer = document.getElementById('walkers');
+  var palettes = [
+    { coat: '#b8323b', hat: '#2f3e5c' },
+    { coat: '#2e5a4c', hat: '#f5d78e' },
+    { coat: '#3b5b8c', hat: '#b8323b' },
+    { coat: '#6b4b8a', hat: '#ffffff' },
+    { coat: '#c77d2a', hat: '#2a2a2a' }
+  ];
+  var walkers = [];
+
+  function makeWalker(i) {
+    var pal = palettes[i % palettes.length];
+    var g = document.createElementNS(NS, 'g');
+    var body = document.createElementNS(NS, 'g');
+    var legs = document.createElementNS(NS, 'path');
+    legs.setAttribute('d', 'M-4 0 L-5 18 M4 0 L5 18');
+    legs.setAttribute('stroke', '#2a2f3a'); legs.setAttribute('stroke-width', '3'); legs.setAttribute('stroke-linecap', 'round');
+    var torso = document.createElementNS(NS, 'path');
+    torso.setAttribute('d', 'M-7 -22 Q0 -26 7 -22 L8 2 L-8 2 Z');
+    torso.setAttribute('fill', pal.coat);
+    var head = document.createElementNS(NS, 'circle');
+    head.setAttribute('cx', '0'); head.setAttribute('cy', '-31'); head.setAttribute('r', '5.5');
+    head.setAttribute('fill', '#f1c9a5');
+    var hat = document.createElementNS(NS, 'path');
+    hat.setAttribute('d', 'M-6 -33 Q0 -46 6 -33 Z');
+    hat.setAttribute('fill', pal.hat);
+    body.appendChild(legs); body.appendChild(torso); body.appendChild(head); body.appendChild(hat);
+    g.appendChild(body);
+    walkersLayer.appendChild(g);
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    return {
+      el: g, legs: legs, body: body,
+      x: Math.random() * 1600,
+      y: 738 + (Math.random() * 14 - 7),
+      dir: dir,
+      speed: 0.25 + Math.random() * 0.35,
+      scale: 0.9 + Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
+
+  var WALKER_COUNT = window.innerWidth < 600 ? 5 : 9;
+  for (var i = 0; i < WALKER_COUNT; i++) walkers.push(makeWalker(i));
+
+  function placeWalker(w) {
+    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (w.dir * w.scale).toFixed(2) + ' ' + w.scale.toFixed(2) + ')');
+  }
+
+  var last = performance.now();
+  function walk(now) {
+    var dt = Math.min(64, now - last) / 16.67;
+    last = now;
+    for (var i = 0; i < walkers.length; i++) {
+      var w = walkers[i];
+      w.x += w.dir * w.speed * dt;
+      w.phase += 0.18 * dt;
+      if (w.x > 1640) { w.x = -40; w.dir = 1; }
+      if (w.x < -40) { w.x = 1640; w.dir = -1; }
+      w.legs.setAttribute('d', 'M-4 0 L' + (-5 + Math.sin(w.phase) * 4).toFixed(1) + ' 18 M4 0 L' + (5 - Math.sin(w.phase) * 4).toFixed(1) + ' 18');
+      w.body.setAttribute('transform', 'translate(0 ' + (-Math.abs(Math.sin(w.phase)) * 1.2).toFixed(2) + ')');
+      placeWalker(w);
+    }
+    if (!reduceMotion) requestAnimationFrame(walk);
+  }
+  for (var j = 0; j < walkers.length; j++) placeWalker(walkers[j]);
+  if (!reduceMotion) requestAnimationFrame(walk);
+
+  // Falling snow particles layered over the scene
   var canvas = $('snow');
   var ctx = canvas.getContext('2d');
   var flakes = [];
-  var COUNT = window.innerWidth < 600 ? 60 : 120;
+  var COUNT = window.innerWidth < 600 ? 70 : 140;
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -104,7 +390,7 @@
     return {
       x: Math.random() * window.innerWidth,
       y: initial ? Math.random() * window.innerHeight : -10,
-      r: Math.random() * 2.5 + 0.8,
+      r: Math.random() * 2.2 + 0.8,
       vy: Math.random() * 0.6 + 0.3,
       vx: Math.random() * 0.4 - 0.2,
       drift: Math.random() * Math.PI * 2,
@@ -115,28 +401,28 @@
   function init() {
     resize();
     flakes = [];
-    for (var i = 0; i < COUNT; i++) flakes.push(make(true));
+    for (var k = 0; k < COUNT; k++) flakes.push(make(true));
   }
 
   function frame() {
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
+    for (var k = 0; k < flakes.length; k++) {
+      var f = flakes[k];
       f.drift += 0.01;
       f.x += f.vx + Math.sin(f.drift) * 0.3;
       f.y += f.vy;
-      if (f.y > window.innerHeight + 10) { flakes[i] = make(false); continue; }
+      if (f.y > window.innerHeight + 10) { flakes[k] = make(false); continue; }
       ctx.beginPath();
       ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    requestAnimationFrame(frame);
+    if (!reduceMotion) requestAnimationFrame(frame);
   }
 
   window.addEventListener('resize', init);
   init();
-  requestAnimationFrame(frame);
+  if (reduceMotion) { frame(); } else { requestAnimationFrame(frame); }
 })();
 </script>
 </body>
