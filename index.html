@@ -25,6 +25,10 @@
   .eyebrow { letter-spacing: 0.35em; text-transform: uppercase; font-size: 0.8rem; color: var(--green); margin-bottom: 12px; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
   h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 600; margin-bottom: 8px; text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
   .target { color: #e3e9f5; margin-bottom: 28px; font-size: 0.95rem; text-shadow: 0 1px 10px rgba(0,0,0,0.85); }
+  .countdown { position: relative; width: 100%; }
+  .garland { position: absolute; left: 50%; top: -44px; transform: translateX(-50%); width: calc(100% + 90px); max-width: 1000px; height: auto; overflow: visible; pointer-events: none; }
+  .bulb { animation: garlandTw 3.4s ease-in-out infinite; }
+  @keyframes garlandTw { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
   .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 900px; margin: 0 auto; }
   .unit { background: rgba(10,20,35,0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(245,215,142,0.5); border-radius: 18px; padding: 18px 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12); }
   .num { font-size: clamp(3rem, 11vw, 8rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; background: linear-gradient(100deg, #b8860b 0%, #f5d78e 18%, #fff4c9 30%, #e0a94e 45%, #f5d78e 60%, #c8862a 78%, #ffe9a8 90%, #b8860b 100%); background-size: 300% 300%; animation: goldShift 5s ease-in-out infinite; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 0 10px rgba(245,215,142,0.35)) drop-shadow(0 2px 3px rgba(0,0,0,0.9)); }
@@ -147,7 +151,7 @@
   .puff.b { animation-delay: -2.3s; }
   .puff.c { animation-delay: -4.6s; }
   @keyframes puff { 0% { transform: translate(0,0) scale(0.5); opacity: 0; } 15% { opacity: 0.32; } 100% { transform: translate(14px,-80px) scale(2.6); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge, .num { animation: none !important; } .door, .w-scene, .frost, .sh, .cur, .w-frame, #dock .panel, #dock .panel-wrap, #dock #dockArrow, #dock .card { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge, .num, .bulb { animation: none !important; } .door, .w-scene, .frost, .sh, .cur, .w-frame, #dock .panel, #dock .panel-wrap, #dock #dockArrow, #dock .card { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -268,11 +272,14 @@
   <div class="eyebrow" data-i18n="eyebrow">Countdown</div>
   <h1 data-i18n="h1">Until Christmas Eve</h1>
   <div class="target" data-i18n="target">Thursday, December 24, 2026 at 20:00 Paris time</div>
-  <div class="clock">
+  <div class="countdown">
+    <svg class="garland" id="garland" viewBox="0 0 1000 56" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <div class="clock">
     <div class="unit"><div class="num" id="d">00</div><div class="label" data-i18n="days">Days</div></div>
     <div class="unit"><div class="num" id="h">00</div><div class="label" data-i18n="hours">Hours</div></div>
     <div class="unit"><div class="num" id="m">00</div><div class="label" data-i18n="minutes">Minutes</div></div>
     <div class="unit"><div class="num" id="s">00</div><div class="label" data-i18n="seconds">Seconds</div></div>
+    </div>
   </div>
   <div class="status" id="status"></div>
   <footer data-i18n="footer">Counting down to 20:00 CET on December 24, 2026</footer>
@@ -441,6 +448,29 @@
     dockBtn.setAttribute('aria-expanded', String(open));
     $('dockArrow').innerHTML = '&#9662;';
   });
+
+  // ---------- Garland of fairy lights framing the countdown ----------
+  (function () {
+    var g = $('garland');
+    if (!g) return;
+    var W = 1000, base = 12, d = 22, cols = ['#fff1c4', '#f5d78e', '#d64545', '#3ecf8e'];
+    function yAt(t) { return base + 4 * d * t * (1 - t); }
+    var html = '';
+    html += '<path d="M0 ' + base + ' Q500 ' + (base + 2 * d) + ' 1000 ' + base + '" stroke="#0d3a28" stroke-width="9" fill="none" stroke-linecap="round"/>';
+    html += '<path d="M0 ' + base + ' Q500 ' + (base + 2 * d) + ' 1000 ' + base + '" stroke="#3ecf8e" stroke-width="6" stroke-dasharray="1.5 5" stroke-linecap="round" fill="none" opacity="0.5"/>';
+    for (var x = 10, n = 0; x <= 990; x += 26, n++) {
+      var ty = yAt(x / W) + (n % 2 ? 2 : -2);
+      html += '<ellipse cx="' + x + '" cy="' + ty.toFixed(1) + '" rx="8" ry="3.2" fill="#1d6b4a" transform="rotate(' + (n % 2 ? 25 : -25) + ' ' + x + ' ' + ty.toFixed(1) + ')"/>';
+    }
+    for (var b = 0, bx = 20; bx <= 980; bx += 40, b++) {
+      var by = yAt(bx / W);
+      var c = cols[b % cols.length];
+      var delay = ((b * 0.37) % 3).toFixed(2);
+      html += '<rect x="' + (bx - 2.5) + '" y="' + (by + 3).toFixed(1) + '" width="5" height="4" rx="1" fill="#1b2a3a"/>';
+      html += '<circle class="bulb" cx="' + bx + '" cy="' + (by + 11).toFixed(1) + '" r="5" fill="' + c + '" filter="url(#glow)" style="animation-delay:-' + delay + 's"/>';
+    }
+    g.innerHTML = html;
+  })();
 
   // ---------- Advent calendar ----------
   var currentDay = null;
