@@ -173,6 +173,21 @@
   @keyframes setPop { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
   html.no-anim *, html.no-anim *::before, html.no-anim *::after { animation: none !important; }
   @media (max-width: 560px) { .settings-modal { align-items: flex-end; padding: 12px; } .settings-sheet { border-radius: 20px 20px 16px 16px; max-height: 88vh; } .seg button { min-width: 0; padding: 0 10px; } }
+  /* Stage 2: pedestrian popover, talk, wardrobe */
+  .ped-pop { position: fixed; z-index: 12; display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: rgba(6,10,20,0.92); border: 1px solid rgba(245,215,142,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: setPop .2s cubic-bezier(.2,.9,.3,1.15) both; }
+  .ped-pop[hidden] { display: none; }
+  .ped-pop button { font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--gold); color: #1a1408; font-weight: 700; cursor: pointer; }
+  .ped-pop button[data-act="customize"] { background: var(--green); }
+  .talk-box, .ward-panel { position: fixed; z-index: 12; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(92vw, 380px); background: linear-gradient(180deg, #14213d, #0b1426); border: 1px solid rgba(245,215,142,0.4); border-radius: 18px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.55); animation: setPop .26s cubic-bezier(.2,.9,.3,1.15) both; }
+  .talk-box[hidden], .ward-panel[hidden] { display: none; }
+  .talk-head, .ward-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--gold); font-weight: 600; }
+  .talk-line { color: #f3f5fa; font-size: 1rem; line-height: 1.45; margin-bottom: 12px; min-height: 2.9em; }
+  .talk-next, .ward-save { font: inherit; font-size: 0.9rem; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--gold); color: #1a1408; font-weight: 700; cursor: pointer; }
+  .ward-tabs, .ward-items { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ward-tabs button, .ward-items button { font: inherit; font-size: 0.8rem; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #cfd6e6; cursor: pointer; text-transform: capitalize; }
+  .ward-tabs button[aria-pressed="true"], .ward-items button[aria-pressed="true"] { background: var(--gold); color: #1a1408; font-weight: 700; border-color: transparent; }
+  .ward-foot { display: flex; justify-content: flex-end; }
+  @media (max-width: 560px) { .talk-box, .ward-panel { bottom: 8px; } }
 </style>
 </head>
 <body>
@@ -354,6 +369,10 @@
       </div></div>
     <div class="set-row"><span class="set-name" id="animName" data-i18n="anim">Animations</span>
       <button type="button" class="switch" id="setAnim" role="switch" aria-checked="true" aria-labelledby="animName"><span></span></button></div>
+    <div class="set-row"><span class="set-name" id="interactName" data-i18n="interact">Interactable people</span>
+      <button type="button" class="switch" id="setInteract" role="switch" aria-checked="true" aria-labelledby="interactName"><span></span></button></div>
+    <div class="set-row"><span class="set-name" id="dragName" data-i18n="drag">Draggable people</span>
+      <button type="button" class="switch" id="setDrag" role="switch" aria-checked="false" aria-labelledby="dragName"><span></span></button></div>
   </div>
 </div>
 <aside id="dock" data-open="true">
@@ -376,13 +395,15 @@
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SETTINGS_KEY = 'xmas-settings';
-  var settings = { snow: 'normal', people: 'normal', anim: !reduceMotion };
+  var settings = { snow: 'normal', people: 'normal', anim: !reduceMotion, interact: true, drag: false };
   try {
     var sv = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
     if (sv && typeof sv === 'object') {
       if (sv.snow === 'normal' || sv.snow === 'less') settings.snow = sv.snow;
       if (sv.people === 'normal' || sv.people === 'fewer') settings.people = sv.people;
       if (typeof sv.anim === 'boolean') settings.anim = sv.anim;
+      if (typeof sv.interact === 'boolean') settings.interact = sv.interact;
+      if (typeof sv.drag === 'boolean') settings.drag = sv.drag;
     }
   } catch (e) {}
   var walkOn = false, snowOn = false;
@@ -457,6 +478,13 @@
   T.fr.people = 'Passants'; T.fr.peopleNormal = 'Normal'; T.fr.peopleFewer = 'Moins'; T.fr.anim = 'Animations';
   T.es.settings = 'Ajustes'; T.es.snow = 'Densidad de nieve'; T.es.snowNormal = 'Normal'; T.es.snowLess = 'Menos';
   T.es.people = 'Personas'; T.es.peopleNormal = 'Normal'; T.es.peopleFewer = 'Menos'; T.es.anim = 'Animaciones';
+
+  T.en.interact = 'Interactable people'; T.en.drag = 'Draggable people'; T.en.talk = 'Talk'; T.en.customize = 'Customize';
+  T.en.talkTitle = 'Holiday chat'; T.en.save = 'Save'; T.en.wardrobe = 'Wardrobe'; T.en.lookAround = 'Look around';
+  T.fr.interact = 'Passants interactifs'; T.fr.drag = 'Passants déplaçables'; T.fr.talk = 'Discuter'; T.fr.customize = 'Personnaliser';
+  T.fr.talkTitle = 'Discussion festive'; T.fr.save = 'Enregistrer'; T.fr.wardrobe = 'Garde-robe'; T.fr.lookAround = 'Regarder autour';
+  T.es.interact = 'Personas interactivas'; T.es.drag = 'Personas arrastrables'; T.es.talk = 'Hablar'; T.es.customize = 'Personalizar';
+  T.es.talkTitle = 'Charla festiva'; T.es.save = 'Guardar'; T.es.wardrobe = 'Armario'; T.es.lookAround = 'Mirar alrededor';
 
   var lang = 'en';
   try { var saved = localStorage.getItem('xmas-lang'); if (T[saved]) lang = saved; } catch (e) {}
@@ -1044,6 +1072,10 @@
       var holder = document.createElementNS(NS, 'g');
       holder.innerHTML = personSVG(type, pal);
       var el = holder.firstChild;
+      var hit = document.createElementNS(NS, 'rect');
+      hit.setAttribute('x', '-26'); hit.setAttribute('y', '-116'); hit.setAttribute('width', '70'); hit.setAttribute('height', '126');
+      hit.setAttribute('fill', 'transparent'); hit.setAttribute('class', 'hit');
+      el.insertBefore(hit, el.firstChild);
       walkersLayer.appendChild(el);
       walkers.push({
         el: el, type: type,
@@ -1058,13 +1090,15 @@
         dir: rw() < 0.5 ? 1 : -1,
         speed: 0.3 + rw() * 0.45,
         stride: 0.1 + rw() * 0.08,
-        phase: rw() * Math.PI * 2
+        phase: rw() * Math.PI * 2,
+        paused: false, face: 1, uid: walkers.length, wardrobe: null
       });
     });
   });
 
   function place(w) {
-    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (w.dir * w.s).toFixed(3) + ' ' + w.s.toFixed(3) + ')');
+    var face = w.face != null ? w.face : w.dir;
+    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (face * w.s).toFixed(3) + ' ' + w.s.toFixed(3) + ')');
   }
   function pose(w) {
     var p = w.phase;
@@ -1097,8 +1131,7 @@
     var dt = Math.min(64, now - last) / 16.67;
     last = now;
     walkers.forEach(function (w) {
-      w.x += w.dir * w.speed * dt;
-      w.phase += w.stride * dt;
+      if (!w.paused && !w.dragging) { w.x += w.dir * w.speed * dt; w.phase += w.stride * dt; }
       if (w.x > 1700) w.x = -100;
       if (w.x < -100) w.x = 1700;
       place(w);
@@ -1164,6 +1197,8 @@
     document.querySelectorAll('[data-snow]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-snow') === settings.snow)); });
     document.querySelectorAll('[data-people]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-people') === settings.people)); });
     $('setAnim').setAttribute('aria-checked', String(!!settings.anim));
+    $('setInteract').setAttribute('aria-checked', String(!!settings.interact));
+    $('setDrag').setAttribute('aria-checked', String(!!settings.drag));
   }
   function applySettings() {
     document.documentElement.classList.toggle('no-anim', !settings.anim);
@@ -1190,6 +1225,257 @@
   });
   $('setAnim').addEventListener('click', function () { settings.anim = !settings.anim; saveSettings(); applySettings(); });
   applySettings();
+
+  // ---------- Stage 2: pedestrian interaction, talk, wardrobe, drag ----------
+  var WARD = {
+    shirt: [
+      { id: 'coat', name: { en: 'Coat', fr: 'Manteau', es: 'Abrigo' }, key: 'coat' },
+      { id: 'vest', name: { en: 'Vest', fr: 'Gilet', es: 'Chaleco' }, key: 'hat2' },
+      { id: 'tunic', name: { en: 'Tunic', fr: 'Tunique', es: 'Túnica' }, key: 'scarf' }
+    ],
+    pants: [
+      { id: 'jeans', name: { en: 'Jeans', fr: 'Jean', es: 'Vaqueros' }, key: 'pants' },
+      { id: 'slacks', name: { en: 'Slacks', fr: 'Pantalon', es: 'Pantalón' }, key: 'hair' },
+      { id: 'snow', name: { en: 'Snow pants', fr: 'Pantalon de neige', es: 'Pantalón de nieve' }, key: 'hat' }
+    ],
+    shoes: [
+      { id: 'black', name: { en: 'Black boots', fr: 'Bottes noires', es: 'Botas negras' } },
+      { id: 'brown', name: { en: 'Brown boots', fr: 'Bottes marron', es: 'Botas marrones' } }
+    ],
+    hat: [
+      { id: 'santa', name: { en: 'Santa hat', fr: 'Bonnet du Père Noël', es: 'Gorro de Papá Noel' }, hat: '#b8323b', hat2: '#f5f5f5', pom: true },
+      { id: 'beanie', name: { en: 'Beanie', fr: 'Bonnet', es: 'Gorro' }, hat: '#2f5446', hat2: '#e9eef7', pom: false },
+      { id: 'earmuffs', name: { en: 'Earmuffs', fr: 'Cache-oreilles', es: 'Orejeras' }, hat: '#2a2a2a', hat2: '#c9a04b', pom: false },
+      { id: 'top', name: { en: 'Top hat', fr: 'Haut-de-forme', es: 'Sombrero de copa' }, hat: '#111', hat2: '#8e2b2b', pom: false },
+      { id: 'bare', name: { en: 'Bare', fr: 'Sans chapeau', es: 'Sin sombrero' }, hat: null, hat2: null, pom: false }
+    ],
+    jacket: [
+      { id: 'red', name: { en: 'Red jacket', fr: 'Veste rouge', es: 'Chaqueta roja' }, coat: '#7d2a31' },
+      { id: 'green', name: { en: 'Green jacket', fr: 'Veste verte', es: 'Chaqueta verde' }, coat: '#2f5446' },
+      { id: 'navy', name: { en: 'Navy jacket', fr: 'Veste marine', es: 'Chaqueta azul marino' }, coat: '#34507a' }
+    ]
+  };
+  var WARD_KEY = 'xmas-wardrobe';
+  var wardrobeSaved = {};
+  try { wardrobeSaved = JSON.parse(localStorage.getItem(WARD_KEY) || '{}') || {}; } catch (e) { wardrobeSaved = {}; }
+  var DIALOGUE = {
+    en: ['Ho ho... that cocoa was hot!', 'Have you finished your shopping, or are we pretending?', 'Stay warm out there, the snow is sneaky.', 'My scarf has more holiday spirit than I do.', 'Did you hear the reindeer on the roof? Me neither.', 'Ten more minutes and the big night begins!'],
+    fr: ['Ho ho... ce chocolat était brûlant !', 'Tu as fini tes courses, ou on fait semblant ?', 'Restez au chaud, la neige est sournoise.', 'Mon écharpe a plus d’esprit de fête que moi.', 'Tu as entendu les rennes sur le toit ? Moi non.', 'Encore dix minutes et la grande nuit commence !'],
+    es: ['Ho ho... ¡ese chocolate estaba caliente!', '¿Ya terminaste las compras, o estamos fingiendo?', 'Abrígate, la nieve es traicionera.', 'Mi bufanda tiene más espíritu navideño que yo.', '¿Oíste a los renos en el tejado? Yo tampoco.', '¡Diez minutos más y empieza la gran noche!']
+  };
+  var popover = document.createElement('div');
+  popover.className = 'ped-pop'; popover.hidden = true; popover.setAttribute('role', 'menu');
+  popover.innerHTML = '<button type="button" data-act="talk" role="menuitem"></button><button type="button" data-act="customize" role="menuitem"></button>';
+  document.body.appendChild(popover);
+  var talkBox = document.createElement('div');
+  talkBox.className = 'talk-box'; talkBox.hidden = true;
+  talkBox.innerHTML = '<div class="talk-head"><span class="talk-title"></span><button type="button" class="x" aria-label="Close">&times;</button></div><p class="talk-line"></p><button type="button" class="talk-next"></button>';
+  document.body.appendChild(talkBox);
+  var wardPanel = document.createElement('div');
+  wardPanel.className = 'ward-panel'; wardPanel.hidden = true;
+  document.body.appendChild(wardPanel);
+  var activeW = null, talkIdx = 0;
+  function hidePopover() { popover.hidden = true; }
+  function setFace(w, f) { w.face = f; place(w); }
+  function pauseWalker(w) { w.paused = true; w.phase = Math.round(w.phase / Math.PI) * Math.PI; pose(w); setFace(w, 1); }
+  function resumeWalker(w) { w.paused = false; w.face = null; place(w); }
+  function openPopover(w, cx, cy) {
+    activeW = w;
+    popover.querySelector('[data-act="talk"]').textContent = t('talk');
+    popover.querySelector('[data-act="customize"]').textContent = t('customize');
+    popover.hidden = false;
+    var pw = popover.offsetWidth || 150, ph = popover.offsetHeight || 80;
+    popover.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, cx - pw / 2)) + 'px';
+    popover.style.top = Math.max(60, Math.min(window.innerHeight - ph - 8, cy - ph - 14)) + 'px';
+  }
+  function closeAll() {
+    hidePopover(); talkBox.hidden = true; wardPanel.hidden = true;
+    if (activeW && !activeW.dragging) resumeWalker(activeW);
+    activeW = null;
+  }
+  function openTalk(w) {
+    var lines = DIALOGUE[lang] || DIALOGUE.en;
+    talkIdx = Math.floor(Math.random() * lines.length);
+    talkBox.querySelector('.talk-title').textContent = t('talkTitle');
+    talkBox.querySelector('.talk-next').textContent = t('lookAround');
+    talkBox.querySelector('.talk-line').textContent = lines[talkIdx];
+    talkBox.hidden = false; hidePopover();
+  }
+  talkBox.querySelector('.x').addEventListener('click', function () { talkBox.hidden = true; if (activeW) resumeWalker(activeW); activeW = null; });
+  talkBox.querySelector('.talk-next').addEventListener('click', function () {
+    var lines = DIALOGUE[lang] || DIALOGUE.en;
+    talkIdx = (talkIdx + 1) % lines.length;
+    talkBox.querySelector('.talk-line').textContent = lines[talkIdx];
+  });
+  // Turn the walker in place, then the 360 spin
+  function spin(w, done) {
+    var steps = 36, i = 0, base = w.face != null ? w.face : 1;
+    (function tick() {
+      var a = (i / steps) * Math.PI * 2;
+      w.spinAngle = a;
+      w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (base * w.s).toFixed(3) + ' ' + w.s.toFixed(3) + ') rotate(' + (Math.sin(a) * 18).toFixed(1) + ' 0 -46)');
+      i++;
+      if (i <= steps) { setTimeout(tick, reduceMotion ? 0 : 22); } else { place(w); if (done) done(); }
+    })();
+  }
+  // Wardrobe: apply stored choices to the walker's current colors
+  function applyWardrobe(w) {
+    var pal = w.palBase || (w.palBase = Object.assign({}, w.pal));
+    var c = w.wardrobe || {};
+    var pal2 = Object.assign({}, pal);
+    if (c.jacket) pal2.coat = c.jacket;
+    if (c.shirt) pal2.coat = c.shirt;
+    if (c.pants) pal2.pants = c.pants;
+    if (c.hat) { pal2.hat = c.hat.hat; pal2.hat2 = c.hat.hat2; pal2.pom = c.hat.pom; }
+    var holderG = document.createElementNS(NS, 'g');
+    holderG.innerHTML = personSVG(w.type, pal2);
+    var newEl = holderG.firstChild;
+    var hit = newEl.querySelector('.hit');
+    var hitNew = document.createElementNS(NS, 'rect');
+    hitNew.setAttribute('x', '-26'); hitNew.setAttribute('y', '-116'); hitNew.setAttribute('width', '70'); hitNew.setAttribute('height', '126');
+    hitNew.setAttribute('fill', 'transparent'); hitNew.setAttribute('class', 'hit');
+    newEl.insertBefore(hitNew, newEl.firstChild);
+    w.el.parentNode.replaceChild(newEl, w.el);
+    w.el = newEl;
+    w.body = newEl.querySelector('.body'); w.legF = newEl.querySelector('.legF'); w.legB = newEl.querySelector('.legB');
+    w.shF = newEl.querySelector('.shF'); w.shB = newEl.querySelector('.shB'); w.armF = newEl.querySelector('.armF'); w.armB = newEl.querySelector('.armB');
+    w.dLF = newEl.querySelector('.dLF'); w.dLB = newEl.querySelector('.dLB');
+    bindWalker(w);
+    place(w); pose(w);
+  }
+  function saveWardrobe(w) {
+    wardrobeSaved[w.uid] = w.wardrobe;
+    try { localStorage.setItem(WARD_KEY, JSON.stringify(wardrobeSaved)); } catch (e) {}
+  }
+  function wardItems(cat) { return WARD[cat] || []; }
+  function openCustomize(w) {
+    activeW = w; hidePopover(); talkBox.hidden = true;
+    w.wardrobe = w.wardrobe || {};
+    var svgZoom = document.getElementById('scene');
+    var cat = 'shirt';
+    function render() {
+      var html = '<div class="ward-head"><span>' + t('wardrobe') + '</span><button type="button" class="x" id="wardClose" aria-label="Close">&times;</button></div>';
+      html += '<div class="ward-tabs">';
+      ['shirt', 'pants', 'shoes', 'jacket', 'hat'].forEach(function (c) {
+        html += '<button type="button" data-cat="' + c + '" aria-pressed="' + (c === cat) + '">' + c + '</button>';
+      });
+      html += '</div><div class="ward-items">';
+      wardItems(cat).forEach(function (it) {
+        var sel = w.wardrobe[cat] === it.id || (cat === 'hat' && w.wardrobe.hatId === it.id);
+        html += '<button type="button" data-item="' + it.id + '" aria-pressed="' + !!sel + '">' + it.name[lang] + '</button>';
+      });
+      html += '</div><div class="ward-foot"><button type="button" class="ward-save" id="wardSave">' + t('save') + '</button></div>';
+      wardPanel.innerHTML = html;
+      wardPanel.hidden = false;
+      wardPanel.querySelectorAll('[data-cat]').forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); render(); }); });
+      wardPanel.querySelectorAll('[data-item]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = b.getAttribute('data-item');
+          if (cat === 'hat') { var h = WARD.hat.filter(function (x) { return x.id === id; })[0]; w.wardrobe.hat = h; w.wardrobe.hatId = id; }
+          else if (cat === 'jacket') { var jk = WARD.jacket.filter(function (x) { return x.id === id; })[0]; w.wardrobe.jacket = jk.coat; w.wardrobe.jacketId = id; }
+          else if (cat === 'shirt') { var sh = WARD.shirt.filter(function (x) { return x.id === id; })[0]; w.wardrobe.shirt = sh ? null : null; w.wardrobe.shirtId = id; }
+          else if (cat === 'pants') { var pn = WARD.pants.filter(function (x) { return x.id === id; })[0]; w.wardrobe.pantsId = id; w.wardrobe.pants = pn ? pn.key : null; }
+          else { w.wardrobe.shoesId = id; }
+          applyWardrobe(w); render();
+        });
+      });
+      $('wardClose') && $('wardClose').addEventListener('click', closeCustomize);
+      $('wardSave').addEventListener('click', function () { saveWardrobe(w); closeCustomize(); });
+    }
+    // Camera zoom: the scene viewBox is eased toward the walker, then restored on close
+    zoomTo(w);
+    setTimeout(function () { spin(w, render); }, reduceMotion ? 0 : 60);
+  }
+  var zoomState = null;
+  function zoomTo(w) {
+    var svg = document.getElementById('scene');
+    if (!svg) return;
+    var vb = svg.viewBox.baseVal;
+    var from = { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
+    var to = { x: Math.max(0, Math.min(1600 - 520, w.x - 260)), y: 420, w: 520, h: 290 };
+    zoomState = { from: from, to: to, svg: svg, t0: performance.now(), dur: reduceMotion ? 1 : 520 };
+    (function step(now) {
+      if (!zoomState) return;
+      var k = Math.min(1, (now - zoomState.t0) / zoomState.dur), e = 1 - Math.pow(1 - k, 3);
+      var f = zoomState.from, g = zoomState.to;
+      svg.setAttribute('viewBox', [f.x + (g.x - f.x) * e, f.y + (g.y - f.y) * e, f.w + (g.w - f.w) * e, f.h + (g.h - f.h) * e].map(function (v) { return v.toFixed(1); }).join(' '));
+      if (k < 1) requestAnimationFrame(step);
+    })(performance.now());
+  }
+  function closeCustomize() {
+    wardPanel.hidden = true;
+    if (zoomState) {
+      var f = zoomState.from, svg = zoomState.svg, t0 = performance.now(), dur = reduceMotion ? 1 : 480;
+      var to = zoomState.to; zoomState = null;
+      (function back(now) {
+        var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        svg.setAttribute('viewBox', [to.x + (f.x - to.x) * e, to.y + (f.y - to.y) * e, to.w + (f.w - to.w) * e, to.h + (f.h - to.h) * e].map(function (v) { return v.toFixed(1); }).join(' '));
+        if (k < 1) requestAnimationFrame(back);
+        else svg.setAttribute('viewBox', '0 0 1600 900');
+      })(performance.now());
+    }
+    if (activeW) { var w = activeW; activeW = null; resumeWalker(w); }
+  }
+  // Bind the walker: tap opens the popover, drag moves it when enabled
+  function bindWalker(w) {
+    var hit = w.el.querySelector('.hit');
+    if (!hit) return;
+    hit.style.pointerEvents = settings.interact ? 'all' : 'none';
+    hit.style.cursor = settings.interact ? 'pointer' : 'default';
+    var down = null;
+    hit.addEventListener('pointerdown', function (e) {
+      if (!settings.interact && !settings.drag) return;
+      e.preventDefault();
+      down = { x: e.clientX, y: e.clientY, moved: false, wx: w.x, wy: w.y };
+      if (settings.drag) { w.dragging = true; }
+      if (settings.interact) { pauseWalker(w); }
+      hit.setPointerCapture && hit.setPointerCapture(e.pointerId);
+    });
+    hit.addEventListener('pointermove', function (e) {
+      if (!down || !settings.drag) return;
+      var dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) down.moved = true;
+      if (!down.moved) return;
+      var svg = document.getElementById('scene'), r = svg.getBoundingClientRect();
+      var vb = svg.viewBox.baseVal, scale = Math.max(vb.width / r.width, vb.height / r.height);
+      w.x = down.wx + dx * scale; w.y = Math.max(700, Math.min(900, down.wy + dy * scale));
+      place(w); pose(w);
+    });
+    function end(e) {
+      if (!down) return;
+      var moved = down.moved; down = null;
+      w.dragging = false;
+      if (moved) { w.paused = false; w.face = null; place(w); return; }
+      if (!settings.interact) return;
+      activeW = w;
+      var rr = w.el.getBoundingClientRect();
+      openPopover(w, rr.left + rr.width / 2, rr.top);
+    }
+    hit.addEventListener('pointerup', end);
+    hit.addEventListener('pointercancel', function () { down = null; w.dragging = false; });
+  }
+  walkers.forEach(function (w) { w.pal = PALS[walkers.indexOf(w) % PALS.length]; bindWalker(w); });
+  popover.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b || !activeW) return;
+    var w = activeW;
+    if (b.getAttribute('data-act') === 'talk') { openTalk(w); }
+    else { openCustomize(w); }
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!popover.hidden && !popover.contains(e.target) && !(e.target.classList && e.target.classList.contains('hit'))) { closeAll(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !popover.hidden) closeAll(); });
+  // Settings hooks for the two new toggles
+  $('setInteract').addEventListener('click', function () {
+    settings.interact = !settings.interact; saveSettings(); syncSettingsUI();
+    walkers.forEach(bindWalker);
+  });
+  $('setDrag').addEventListener('click', function () {
+    settings.drag = !settings.drag; saveSettings(); syncSettingsUI();
+    walkers.forEach(bindWalker);
+  });
+  // Restore saved wardrobe choices on load
+  walkers.forEach(function (w, i) { if (wardrobeSaved[i]) { w.wardrobe = wardrobeSaved[i]; applyWardrobe(w); } });
 
   // Apply saved language last so every string and the grid are translated
   applyLang(lang);
