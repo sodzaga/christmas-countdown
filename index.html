@@ -152,15 +152,39 @@
   .puff.c { animation-delay: -4.6s; }
   @keyframes puff { 0% { transform: translate(0,0) scale(0.5); opacity: 0; } 15% { opacity: 0.32; } 100% { transform: translate(14px,-80px) scale(2.6); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge, .num, .bulb { animation: none !important; } .door, .w-scene, .frost, .sh, .cur, .w-frame, #dock .panel, #dock .panel-wrap, #dock #dockArrow, #dock .card { transition: none !important; } }
+  /* Settings (Stage 1) */
+  .top-r { display: flex; align-items: center; gap: 8px; }
+  .gear { width: 40px; height: 40px; flex: none; border-radius: 999px; border: 1px solid rgba(245,215,142,0.3); background: rgba(6,10,20,0.75); color: #e3e9f5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform .2s ease, background .2s ease; }
+  .gear:hover { background: rgba(20,30,50,0.9); }
+  .gear:active { transform: scale(0.94); }
+  .gear:focus-visible, .seg button:focus-visible, .switch:focus-visible, .x:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .settings-sheet { max-width: 440px; padding: 18px; }
+  .warn { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.04em; line-height: 1.3; color: #1a1200; text-align: center; padding: 12px 14px; border-radius: 12px; margin-bottom: 16px; background: repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0 12px, transparent 12px 24px), linear-gradient(180deg, #ffd84a, #f5b400); border: 2px solid #1a1200; box-shadow: 0 0 0 3px rgba(245,180,0,0.35); }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.08); }
+  .set-name { font-size: 0.95rem; color: #e3e9f5; }
+  .seg { display: inline-flex; gap: 4px; background: rgba(255,255,255,0.06); border-radius: 999px; padding: 3px; flex: none; }
+  .seg button { font: inherit; font-size: 0.85rem; min-height: 44px; min-width: 72px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: #cfd6e6; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--gold); color: #1a1408; font-weight: 700; }
+  .switch { position: relative; width: 56px; height: 32px; flex: none; border-radius: 999px; border: 0; background: rgba(255,255,255,0.18); cursor: pointer; transition: background .2s ease; }
+  .switch span { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s ease; }
+  .switch[aria-checked="true"] { background: var(--green); }
+  .switch[aria-checked="true"] span { transform: translateX(24px); }
+  .settings-modal .sheet { animation: setPop .28s cubic-bezier(.2,.9,.3,1.15) both; }
+  @keyframes setPop { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
+  html.no-anim *, html.no-anim *::before, html.no-anim *::after { animation: none !important; }
+  @media (max-width: 560px) { .settings-modal { align-items: flex-end; padding: 12px; } .settings-sheet { border-radius: 20px 20px 16px 16px; max-height: 88vh; } .seg button { min-width: 0; padding: 0 10px; } }
 </style>
 </head>
 <body>
 <header id="top">
   <div class="brand" data-i18n="brand">Christmas 2026</div>
-  <div class="langs" role="group" aria-label="Language">
-    <button type="button" data-lang="en" aria-pressed="true">EN</button>
-    <button type="button" data-lang="fr" aria-pressed="false">FR</button>
-    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+  <div class="top-r">
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+    <button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-haspopup="dialog" data-i18n-aria="settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
   </div>
 </header>
 
@@ -314,6 +338,24 @@
   </div>
 </div>
 
+<div class="modal settings-modal" id="setModal" hidden>
+  <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="warn" role="note">THIS SITE IS STILL IN DEVELOPMENT!</div>
+    <div class="sheet-head"><h2 id="setTitle" data-i18n="settings">Settings</h2><button type="button" class="x" id="setClose" aria-label="Close">&times;</button></div>
+    <div class="set-row"><span class="set-name" data-i18n="snow">Snow density</span>
+      <div class="seg" role="group" aria-label="Snow density">
+        <button type="button" data-snow="normal" data-i18n="snowNormal" aria-pressed="true">Normal</button>
+        <button type="button" data-snow="less" data-i18n="snowLess" aria-pressed="false">Less</button>
+      </div></div>
+    <div class="set-row"><span class="set-name" data-i18n="people">People</span>
+      <div class="seg" role="group" aria-label="People">
+        <button type="button" data-people="normal" data-i18n="peopleNormal" aria-pressed="true">Normal</button>
+        <button type="button" data-people="fewer" data-i18n="peopleFewer" aria-pressed="false">Fewer</button>
+      </div></div>
+    <div class="set-row"><span class="set-name" id="animName" data-i18n="anim">Animations</span>
+      <button type="button" class="switch" id="setAnim" role="switch" aria-checked="true" aria-labelledby="animName"><span></span></button></div>
+  </div>
+</div>
 <aside id="dock" data-open="true">
   <button class="toggle" id="dockToggle" aria-expanded="true"><span data-i18n="music">Holiday music</span> <span id="dockArrow">&#9662;</span></button>
   <div class="panel-wrap"><div class="panel">
@@ -333,6 +375,17 @@
   var NS = 'http://www.w3.org/2000/svg';
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SETTINGS_KEY = 'xmas-settings';
+  var settings = { snow: 'normal', people: 'normal', anim: !reduceMotion };
+  try {
+    var sv = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+    if (sv && typeof sv === 'object') {
+      if (sv.snow === 'normal' || sv.snow === 'less') settings.snow = sv.snow;
+      if (sv.people === 'normal' || sv.people === 'fewer') settings.people = sv.people;
+      if (typeof sv.anim === 'boolean') settings.anim = sv.anim;
+    }
+  } catch (e) {}
+  var walkOn = false, snowOn = false;
 
   // ---------- Translations ----------
   var T = {
@@ -396,6 +449,14 @@
     { k: 'quote', en: 'Merry Christmas. The countdown ends, and the cozy begins.', fr: 'Joyeux Noël. Le compte à rebours s’achève, la douceur commence.', es: 'Feliz Navidad. La cuenta atrás termina y empieza lo acogedor.' }
   ];
   var BADGES = ['\u2744', '\u2605', '\u2736', '\u2662', '\u273F', '\u2739'];
+
+  // Settings panel strings
+  T.en.settings = 'Settings'; T.en.snow = 'Snow density'; T.en.snowNormal = 'Normal'; T.en.snowLess = 'Less';
+  T.en.people = 'People'; T.en.peopleNormal = 'Normal'; T.en.peopleFewer = 'Fewer'; T.en.anim = 'Animations';
+  T.fr.settings = 'Paramètres'; T.fr.snow = 'Densité de neige'; T.fr.snowNormal = 'Normal'; T.fr.snowLess = 'Moins';
+  T.fr.people = 'Passants'; T.fr.peopleNormal = 'Normal'; T.fr.peopleFewer = 'Moins'; T.fr.anim = 'Animations';
+  T.es.settings = 'Ajustes'; T.es.snow = 'Densidad de nieve'; T.es.snowNormal = 'Normal'; T.es.snowLess = 'Menos';
+  T.es.people = 'Personas'; T.es.peopleNormal = 'Normal'; T.es.peopleFewer = 'Menos'; T.es.anim = 'Animaciones';
 
   var lang = 'en';
   try { var saved = localStorage.getItem('xmas-lang'); if (T[saved]) lang = saved; } catch (e) {}
@@ -1043,15 +1104,16 @@
       place(w);
       pose(w);
     });
-    if (!reduceMotion) requestAnimationFrame(walk);
+    if (!reduceMotion && settings.anim) { requestAnimationFrame(walk); } else { walkOn = false; }
   }
-  if (!reduceMotion) requestAnimationFrame(walk);
+  if (!reduceMotion && settings.anim) { walkOn = true; requestAnimationFrame(walk); }
 
   // Falling snow
   var canvas = $('snow');
   var ctx = canvas.getContext('2d');
   var flakes = [];
-  var COUNT = window.innerWidth < 600 ? 80 : 140;
+  var COUNT_BASE = window.innerWidth < 600 ? 80 : 140;
+  function snowCount() { return Math.round(COUNT_BASE * (settings.snow === 'less' ? 0.4 : 1)); }
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1073,10 +1135,11 @@
   function init() {
     resize();
     flakes = [];
-    for (var k = 0; k < COUNT; k++) flakes.push(make(true));
+    for (var k = 0; k < snowCount(); k++) flakes.push(make(true));
   }
   function frame() {
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    if (!settings.anim && !reduceMotion) { snowOn = false; return; }
     for (var k = 0; k < flakes.length; k++) {
       var f = flakes[k];
       f.drift += 0.01;
@@ -1088,11 +1151,45 @@
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (!reduceMotion) requestAnimationFrame(frame);
+    if (!reduceMotion && settings.anim) { requestAnimationFrame(frame); } else { snowOn = false; }
   }
   window.addEventListener('resize', init);
   init();
-  if (reduceMotion) { frame(); } else { requestAnimationFrame(frame); }
+  if (reduceMotion) { frame(); } else if (settings.anim) { snowOn = true; requestAnimationFrame(frame); }
+
+  // ---------- Settings panel (Stage 1) ----------
+  var setModal = $('setModal'), setSheet = setModal.querySelector('.sheet');
+  function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+  function syncSettingsUI() {
+    document.querySelectorAll('[data-snow]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-snow') === settings.snow)); });
+    document.querySelectorAll('[data-people]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-people') === settings.people)); });
+    $('setAnim').setAttribute('aria-checked', String(!!settings.anim));
+  }
+  function applySettings() {
+    document.documentElement.classList.toggle('no-anim', !settings.anim);
+    walkers.forEach(function (w, i) { w.el.style.display = (settings.people === 'fewer' && i % 2 === 1) ? 'none' : ''; });
+    init();
+    if (!settings.anim) { ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+    if (settings.anim && !reduceMotion) {
+      if (!walkOn) { walkOn = true; last = performance.now(); requestAnimationFrame(walk); }
+      if (!snowOn) { snowOn = true; requestAnimationFrame(frame); }
+    }
+    syncSettingsUI();
+  }
+  function openSettings() { setModal.hidden = false; setSheet.scrollTop = 0; syncSettingsUI(); $('setClose').focus(); }
+  function closeSettings() { setModal.hidden = true; $('gearBtn').focus(); }
+  $('gearBtn').addEventListener('click', openSettings);
+  $('setClose').addEventListener('click', closeSettings);
+  setModal.addEventListener('click', function (e) { if (e.target === setModal) closeSettings(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !setModal.hidden) closeSettings(); });
+  document.querySelectorAll('[data-snow]').forEach(function (b) {
+    b.addEventListener('click', function () { settings.snow = b.getAttribute('data-snow'); saveSettings(); applySettings(); });
+  });
+  document.querySelectorAll('[data-people]').forEach(function (b) {
+    b.addEventListener('click', function () { settings.people = b.getAttribute('data-people'); saveSettings(); applySettings(); });
+  });
+  $('setAnim').addEventListener('click', function () { settings.anim = !settings.anim; saveSettings(); applySettings(); });
+  applySettings();
 
   // Apply saved language last so every string and the grid are translated
   applyLang(lang);
