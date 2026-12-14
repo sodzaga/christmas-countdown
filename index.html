@@ -57,15 +57,67 @@
   .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
   .sheet-head h2 { font-size: 1.15rem; font-weight: 600; color: var(--gold); letter-spacing: 0.03em; }
   .x { font: inherit; color: #e3e9f5; background: rgba(255,255,255,0.08); border: 0; border-radius: 999px; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; }
-  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-  .door { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid rgba(245,215,142,0.25); font: inherit; font-weight: 700; font-size: 1rem; color: #fff8e6; cursor: pointer; background: linear-gradient(160deg, #8a2d33, #5e1d24); box-shadow: inset 0 -6px 0 rgba(0,0,0,0.25); transition: transform 0.15s ease; }
-  .door:hover { transform: translateY(-2px); }
-  .door.opened { background: linear-gradient(160deg, #1f6b4f, #134433); }
-  .door.opened::after { content: "\2713"; position: absolute; top: 4px; right: 6px; font-size: 0.7rem; color: var(--gold); }
-  .door.locked { background: linear-gradient(160deg, #2a3450, #1a2238); color: #7d8aa8; cursor: not-allowed; border-style: dashed; }
-  .door.locked::after { content: "\1F512"; position: absolute; top: 3px; right: 5px; font-size: 0.6rem; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 10px; padding: 4px 2px 0; }
+
+  /* Advent doors styled as cozy architectural windows */
+  .door { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; font: inherit; color: #fff8e6; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.2s ease; }
+  .door:hover { transform: translateY(-3px); }
+  .door:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
   .door.shake { animation: shake 0.45s ease; }
   @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  /* Wooden frame with glass inside */
+  .w-frame { position: absolute; left: 8%; right: 8%; top: 5%; bottom: 17%; padding: 6px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #7a5532, #4a321f); box-shadow: inset 0 0 0 1px #9a7448, 0 6px 14px rgba(0,0,0,0.45); transition: box-shadow 0.6s ease; }
+  .w-glass { position: absolute; inset: 6px; overflow: hidden; border-radius: 2px; background: #0c1426; }
+  /* Cross mullions */
+  .w-glass::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #4a321f; z-index: 4; }
+  .w-glass::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 3px; margin-top: -1.5px; background: #4a321f; z-index: 4; }
+
+  /* Interior scene revealed when opened */
+  .w-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s ease; background: radial-gradient(ellipse at 50% 95%, #ffd58a 0%, #ff9f4a 22%, #6a2e1a 62%, #1a0f14 100%); }
+  .w-tree { position: absolute; left: 50%; bottom: 14%; width: 46%; height: 62%; transform: translateX(-50%); background: linear-gradient(180deg, #2a7a58, #0f3d2c); clip-path: polygon(50% 0, 85% 42%, 72% 42%, 100% 82%, 58% 82%, 58% 100%, 42% 100%, 42% 82%, 0 82%, 28% 42%, 15% 42%); }
+  .w-tree::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, #ffe08a 1.6px, transparent 2.2px); background-size: 13px 13px; background-position: 4px 6px; }
+  .w-star { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); font-size: 0.8rem; color: #ffe9a8; text-shadow: 0 0 6px #ffd27a; }
+
+  /* Frosted glass, shown while locked */
+  .frost { position: absolute; inset: 0; z-index: 2; opacity: 1; transition: opacity 0.6s ease; background: linear-gradient(160deg, rgba(205,222,242,0.7), rgba(120,145,180,0.45)); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .frost::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0 2px, transparent 2px 7px); }
+
+  /* Shutters and curtains */
+  .sh, .cur { position: absolute; top: 0; bottom: 0; width: 22%; z-index: 3; transition: transform 0.7s cubic-bezier(.4,.1,.2,1), opacity 0.5s ease; }
+  .sh { background: repeating-linear-gradient(90deg, #2f5a45 0 5px, #244a38 5px 7px); box-shadow: inset 0 0 0 1px #1a3a2c; }
+  .sh-l { left: 0; transform-origin: left center; }
+  .sh-r { right: 0; transform-origin: right center; }
+  .cur { width: 26%; opacity: 0; background: linear-gradient(90deg, #7e2528, #b8403e 55%, #6e1f22); }
+  .cur-l { left: 0; border-radius: 0 0 40% 0; transform: translateX(-30%); }
+  .cur-r { right: 0; border-radius: 0 0 0 40%; transform: translateX(30%); }
+
+  /* Locked: frosted, shuttered, sill number, lock */
+  .door.locked .sh-l { transform: scaleX(1); }
+  .door.locked .sh-r { transform: scaleX(1); }
+  .door.locked .w-lock { opacity: 1; }
+  /* Ready: unlocked but not yet opened, the window is half-shuttered and softly lit */
+  .door:not(.locked):not(.opened) .frost { opacity: 0; }
+  .door:not(.locked):not(.opened) .w-scene { opacity: 0.35; }
+  .door:not(.locked):not(.opened) .sh-l, .door:not(.locked):not(.opened) .sh-r { transform: scaleX(0.45); }
+  /* Opened: warm glow, curtains drawn back, shutters folded flat */
+  .door.opened .frost { opacity: 0; }
+  .door.opened .w-scene { opacity: 1; }
+  .door.opened .sh-l, .door.opened .sh-r { transform: scaleX(0.12); }
+  .door.opened .cur { opacity: 1; }
+  .door.opened .cur-l { transform: translateX(-70%); }
+  .door.opened .cur-r { transform: translateX(70%); }
+  .door.opened .w-frame { box-shadow: inset 0 0 0 1px #9a7448, 0 0 22px rgba(255,190,90,0.55), 0 6px 14px rgba(0,0,0,0.45); }
+  .door.opened:hover .w-scene { filter: brightness(1.08); }
+
+  /* Wooden sill with the number etched into it */
+  .w-sill { position: absolute; left: 2%; right: 2%; bottom: 3%; height: 14%; display: flex; align-items: center; justify-content: center; border-radius: 2px 2px 4px 4px; background: linear-gradient(180deg, #8f6a44, #5a3d24); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 3px 6px rgba(0,0,0,0.4); }
+  .w-num { font-family: Georgia, "Times New Roman", serif; font-size: clamp(0.7rem, 2.2vw, 0.95rem); font-weight: 700; letter-spacing: 0.08em; color: #f3dca6; text-shadow: 0 -1px 0 rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.12); }
+  .door.opened .w-num { color: #ffe9a8; text-shadow: 0 0 8px rgba(255,200,110,0.7); }
+  .w-lock { position: absolute; top: 0; right: 0; z-index: 5; font-size: 0.6rem; opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+  .door.locked:not(.opened) .w-lock { opacity: 1; }
+  .door.locked .w-num { color: #c9d4ea; }
+
   .note { min-height: 1.4em; margin-top: 12px; font-size: 0.86rem; color: #f5d78e; text-align: center; }
   .detail { text-align: center; padding: 18px 8px 6px; }
   .detail[hidden] { display: none; }
@@ -87,7 +139,7 @@
   .puff.b { animation-delay: -2.3s; }
   .puff.c { animation-delay: -4.6s; }
   @keyframes puff { 0% { transform: translate(0,0) scale(0.5); opacity: 0; } 15% { opacity: 0.32; } 100% { transform: translate(14px,-80px) scale(2.6); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge { animation: none !important; } .door, .w-scene, .frost, .sh, .cur, .w-frame { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -375,6 +427,20 @@
 
   // ---------- Advent calendar ----------
   var currentDay = null;
+
+  // Each door is a window: wooden frame, mullioned glass, shutters, curtains,
+  // interior glow, and the day number etched into the sill.
+  function doorMarkup(day, unlocked) {
+    return '<span class="w-frame"><span class="w-glass">' +
+      '<span class="w-scene"><span class="w-tree"></span><span class="w-star">' + BADGES[day % BADGES.length] + '</span></span>' +
+      '<span class="frost"></span>' +
+      '<span class="sh sh-l"></span><span class="sh sh-r"></span>' +
+      '<span class="cur cur-l"></span><span class="cur cur-r"></span>' +
+      '</span></span>' +
+      '<span class="w-sill"><span class="w-num">' + day + '</span></span>' +
+      '<span class="w-lock" aria-hidden="true">&#128274;</span>';
+  }
+
   function buildGrid() {
     var grid = $('grid');
     grid.innerHTML = '';
@@ -384,7 +450,7 @@
         b.type = 'button';
         var unlocked = isUnlocked(day);
         b.className = 'door' + (!unlocked ? ' locked' : (seen.indexOf(day) !== -1 ? ' opened' : ''));
-        b.textContent = day;
+        b.innerHTML = doorMarkup(day, unlocked);
         b.setAttribute('aria-label', t('day') + ' ' + day + (unlocked ? '' : ' (' + t('lockedWord') + ')'));
         b.addEventListener('click', function () { onDoor(day, b); });
         grid.appendChild(b);
