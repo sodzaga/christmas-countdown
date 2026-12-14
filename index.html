@@ -234,6 +234,13 @@
       <stop offset="1" stop-color="#c3d3e6" stop-opacity="0"/>
     </radialGradient>
     <pattern id="needles" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L2 0 M2 4 L4 0" stroke="#000" stroke-opacity="0.28" stroke-width="0.7" fill="none"/></pattern>
+    <filter id="gl0" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ff3b3b" flood-opacity="0.95"/></filter>
+    <filter id="gl1" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ff8a1f" flood-opacity="0.95"/></filter>
+    <filter id="gl2" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ffe03a" flood-opacity="0.95"/></filter>
+    <filter id="gl3" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#3ddc6b" flood-opacity="0.95"/></filter>
+    <filter id="gl4" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#2ec8ff" flood-opacity="0.95"/></filter>
+    <filter id="gl5" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#7a5cff" flood-opacity="0.95"/></filter>
+    <filter id="gl6" x="-150%" y="-150%" width="400%" height="400%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ff4fd8" flood-opacity="0.95"/></filter>
     <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
       <feGaussianBlur stdDeviation="3" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -453,7 +460,7 @@
   (function () {
     var g = $('garland'), clock = document.querySelector('.clock'), wrap = document.querySelector('.countdown');
     if (!g || !clock || !wrap) return;
-    var PAD = 20, R = 18, NS2 = 'http://www.w3.org/2000/svg', cols = ['#fff1c4', '#f5d78e', '#d64545', '#3ecf8e'];
+    var PAD = 20, R = 18, NS2 = 'http://www.w3.org/2000/svg', cols = ['#ff3b3b', '#ff8a1f', '#ffe03a', '#3ddc6b', '#2ec8ff', '#7a5cff', '#ff4fd8'];
     function el(tag, attrs) {
       var n = document.createElementNS(NS2, tag);
       for (var k in attrs) n.setAttribute(k, attrs[k]);
@@ -493,9 +500,10 @@
         var t = i * step;
         p = track.getPointAtLength(t);
         var c = cols[i % cols.length];
+        var gid = 'gl' + (i % cols.length);
         var delay = ((i * 0.37) % 3).toFixed(2);
         g.appendChild(el('circle', { cx: p.x.toFixed(1), cy: (p.y + 4).toFixed(1), r: 2.6, fill: '#1b2a3a' }));
-        g.appendChild(el('circle', { 'class': 'bulb', cx: p.x.toFixed(1), cy: (p.y + 8).toFixed(1), r: 4.6, fill: c, filter: 'url(#glow)', style: 'animation-delay:-' + delay + 's' }));
+        g.appendChild(el('circle', { 'class': 'bulb', cx: p.x.toFixed(1), cy: (p.y + 8).toFixed(1), r: 4.6, fill: c, filter: 'url(#' + gid + ')', style: 'animation-delay:-' + delay + 's' }));
       }
     }
     layout();
