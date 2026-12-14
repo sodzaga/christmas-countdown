@@ -224,6 +224,7 @@
       <rect x="7" y="0" width="1" height="6" fill="#4a2a20"/>
       <rect x="3" y="1" width="3" height="2" fill="#7a4531" opacity="0.5"/>
     </pattern>
+    <pattern id="needles" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L2 0 M2 4 L4 0" stroke="#000" stroke-opacity="0.28" stroke-width="0.7" fill="none"/></pattern>
     <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
       <feGaussianBlur stdDeviation="3" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -245,6 +246,7 @@
   <rect x="0" y="712" width="1600" height="24" fill="url(#snowGround)"/>
   <rect x="0" y="734" width="1600" height="6" fill="#6f819c"/>
   <rect x="0" y="740" width="1600" height="160" fill="url(#asphalt)"/>
+  <g id="roadSnow"></g>
   <g id="grain"></g>
   <g id="drifts"></g>
   <g id="trees"></g>
@@ -693,17 +695,63 @@
 
   function pine(x, y, s, rr) {
     var out = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">';
-    out += '<rect x="-3" y="-12" width="6" height="14" fill="#3a2820"/>';
-    for (var t = 0; t < 4; t++) {
-      var yA = -96 + t * 18, yB = yA + 42, hw = 14 + t * 6 + rr() * 3;
-      var col = t % 2 ? '#1c4a38' : '#163a2c';
-      out += '<polygon points="0,' + yA + ' ' + hw.toFixed(1) + ',' + yB + ' ' + (-hw).toFixed(1) + ',' + yB + '" fill="' + col + '"/>';
-      var sy = yA + (yB - yA) * 0.4;
-      out += '<polygon points="0,' + yA + ' ' + (hw * 0.55).toFixed(1) + ',' + sy.toFixed(1) + ' ' + (hw * 0.2).toFixed(1) + ',' + (sy + 3).toFixed(1) + ' 0,' + (sy + 1).toFixed(1) + ' ' + (-hw * 0.2).toFixed(1) + ',' + (sy + 3).toFixed(1) + ' ' + (-hw * 0.55).toFixed(1) + ',' + sy.toFixed(1) + '" fill="#eef4fb"/>';
+    out += '<rect x="-3.5" y="-14" width="7" height="16" fill="#3a2820"/>';
+    for (var t = 0; t < 6; t++) {
+      var yA = -112 + t * 14, yB = yA + 40 + rr() * 4, hw = 9 + t * 5.5 + rr() * 2.5;
+      var col = t % 2 ? '#1d5140' : '#153d2e';
+      var dark = t % 2 ? '#123628' : '#0d2a20';
+      // Scalloped, drooping bough silhouette
+      var bough = 'M0 ' + yA + ' Q' + (hw * 0.5).toFixed(1) + ' ' + (yA + 6).toFixed(1) + ' ' + hw.toFixed(1) + ' ' + yB.toFixed(1) +
+        ' Q' + (hw * 0.6).toFixed(1) + ' ' + (yB - 4).toFixed(1) + ' ' + (hw * 0.35).toFixed(1) + ' ' + (yB - 1).toFixed(1) +
+        ' Q' + (hw * 0.2).toFixed(1) + ' ' + (yB - 7).toFixed(1) + ' 0 ' + (yB - 3).toFixed(1) +
+        ' Q' + (-hw * 0.2).toFixed(1) + ' ' + (yB - 7).toFixed(1) + ' ' + (-hw * 0.35).toFixed(1) + ' ' + (yB - 1).toFixed(1) +
+        ' Q' + (-hw * 0.6).toFixed(1) + ' ' + (yB - 4).toFixed(1) + ' ' + (-hw).toFixed(1) + ' ' + yB.toFixed(1) +
+        ' Q' + (-hw * 0.5).toFixed(1) + ' ' + (yA + 6).toFixed(1) + ' 0 ' + yA + ' Z';
+      out += '<path d="' + bough + '" fill="' + dark + '"/>';
+      // Lighter inner body, offset up for depth
+      out += '<path d="' + bough + '" fill="' + col + '" transform="translate(0 -2) scale(0.9 0.86) translate(0 ' + (yB * 0.07).toFixed(1) + ')"/>';
+      out += '<path d="' + bough + '" fill="url(#needles)" opacity="0.8"/>';
+      // Snow dusting along the upper edges of each tier
+      var sn = 'M' + (-hw * 0.5).toFixed(1) + ' ' + (yA + 7).toFixed(1) + ' Q0 ' + (yA + 1).toFixed(1) + ' ' + (hw * 0.5).toFixed(1) + ' ' + (yA + 7).toFixed(1) +
+        ' Q' + (hw * 0.25).toFixed(1) + ' ' + (yA + 10).toFixed(1) + ' ' + (hw * 0.2).toFixed(1) + ' ' + (yA + 14).toFixed(1) +
+        ' Q0 ' + (yA + 11).toFixed(1) + ' ' + (-hw * 0.2).toFixed(1) + ' ' + (yA + 14).toFixed(1) +
+        ' Q' + (-hw * 0.25).toFixed(1) + ' ' + (yA + 10).toFixed(1) + ' ' + (-hw * 0.5).toFixed(1) + ' ' + (yA + 7).toFixed(1) + ' Z';
+      out += '<path d="' + sn + '" fill="#e6eef8" opacity="0.92"/>';
+      out += '<path d="M' + (-hw * 0.3).toFixed(1) + ' ' + (yA + 3).toFixed(1) + ' Q0 ' + (yA + 0.5).toFixed(1) + ' ' + (hw * 0.3).toFixed(1) + ' ' + (yA + 3).toFixed(1) + '" stroke="#ffffff" stroke-width="1.2" fill="none" opacity="0.7"/>';
+      // Snow clumps on bough tips
+      out += '<circle cx="' + (hw * 0.82).toFixed(1) + '" cy="' + (yB - 2).toFixed(1) + '" r="1.6" fill="#eef4fb" opacity="0.85"/>';
+      out += '<circle cx="' + (-hw * 0.78).toFixed(1) + '" cy="' + (yB - 3).toFixed(1) + '" r="1.3" fill="#eef4fb" opacity="0.8"/>';
     }
     out += '</g>';
     return out;
   }
+  var rs = rng(303), roadSnow = '';
+  for (var pl = 0; pl < 12; pl++) {
+    var py = 748 + pl * 12 + rs() * 4;
+    var pd = 'M-10 ' + py.toFixed(1) + ' Q400 ' + (py + (rs() * 4 - 2)).toFixed(1) + ' 800 ' + py.toFixed(1) + ' T1610 ' + (py + (rs() * 3 - 1.5)).toFixed(1);
+    roadSnow += '<path d="' + pd + '" stroke="#0a1222" stroke-width="1.6" fill="none" opacity="0.28" transform="translate(0 1.4)"/>';
+    roadSnow += '<path d="' + pd + '" stroke="#dbe6f3" stroke-width="1.2" fill="none" opacity="0.32"/>';
+  }
+  [[772, 0.7], [838, 0.9]].forEach(function (lane) {
+    [-7, 7].forEach(function (off) {
+      var tx = -20;
+      while (tx < 1620) {
+        var seg = 120 + rs() * 260, gap = 20 + rs() * 90;
+        roadSnow += '<rect x="' + tx.toFixed(0) + '" y="' + (lane[0] + off - 1.2).toFixed(1) + '" width="' + seg.toFixed(0) + '" height="2.4" rx="1" fill="#0a1222" opacity="' + (0.22 + rs() * 0.12).toFixed(2) + '"/>';
+        tx += seg + gap;
+      }
+    });
+  });
+  for (var sp = 0; sp < 14; sp++) {
+    var spx = rs() * 1600, spy = 746 + rs() * 150, spr = 10 + rs() * 22;
+    roadSnow += '<ellipse cx="' + spx.toFixed(0) + '" cy="' + spy.toFixed(0) + '" rx="' + spr.toFixed(0) + '" ry="' + (spr * 0.22).toFixed(1) + '" fill="#6f819c" opacity="0.32"/>';
+    roadSnow += '<ellipse cx="' + spx.toFixed(0) + '" cy="' + (spy - 1).toFixed(0) + '" rx="' + (spr * 0.8).toFixed(0) + '" ry="' + (spr * 0.14).toFixed(1) + '" fill="#c9d8ea" opacity="0.18"/>';
+  }
+  for (var pw = 0; pw < 150; pw++) {
+    roadSnow += '<ellipse cx="' + (rs() * 1600).toFixed(0) + '" cy="' + (742 + rs() * 158).toFixed(0) + '" rx="' + (3 + rs() * 9).toFixed(1) + '" ry="' + (0.8 + rs() * 1.2).toFixed(1) + '" fill="#e4ecf6" opacity="' + (0.08 + rs() * 0.16).toFixed(2) + '"/>';
+  }
+  $('roadSnow').innerHTML = roadSnow;
+
   var rt = rng(19), trees = '';
   [[30, 1.0], [150, 0.85], [330, 0.95], [560, 0.8], [1010, 0.82], [1210, 1.0], [1430, 0.9], [1560, 1.05]].forEach(function (tr) {
     trees += pine(tr[0], 726, tr[1], rt);
@@ -852,7 +900,10 @@
   var lanes = [
     { y: 732, s: 1.0, types: ['walk', 'gift', 'walk'] },
     { y: 796, s: 1.18, types: ['dog', 'walk'] },
-    { y: 862, s: 1.34, types: ['bundled', 'walk'] }
+    { y: 862, s: 1.34, types: ['bundled', 'walk'] },
+    { y: 752, s: 1.06, types: ['walk', 'bundled', 'walk'] },
+    { y: 826, s: 1.24, types: ['walk', 'gift'] },
+    { y: 884, s: 1.4, types: ['walk', 'bundled'] }
   ];
   var rw = rng(99), walkers = [], pi = 0;
   lanes.forEach(function (lane) {
@@ -873,7 +924,8 @@
         y: lane.y + (rw() * 4 - 2),
         s: lane.s,
         dir: rw() < 0.5 ? 1 : -1,
-        speed: 0.4 + rw() * 0.3,
+        speed: 0.3 + rw() * 0.45,
+        stride: 0.1 + rw() * 0.08,
         phase: rw() * Math.PI * 2
       });
     });
@@ -914,7 +966,7 @@
     last = now;
     walkers.forEach(function (w) {
       w.x += w.dir * w.speed * dt;
-      w.phase += 0.14 * dt;
+      w.phase += w.stride * dt;
       if (w.x > 1700) w.x = -100;
       if (w.x < -100) w.x = 1700;
       place(w);
