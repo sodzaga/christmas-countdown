@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Eve Countdown</title>
+<style>
+  :root { --gold: #f5d78e; --red: #e4474f; --green: #3ecf8e; --bg: #07090f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(ellipse at top, #13203a 0%, var(--bg) 60%) fixed;
+    color: #f3f5fa;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px;
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  main { position: relative; z-index: 1; width: 100%; max-width: 1100px; text-align: center; }
+  .eyebrow { letter-spacing: 0.35em; text-transform: uppercase; font-size: 0.8rem; color: var(--green); margin-bottom: 12px; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 600; margin-bottom: 8px; }
+  .target { color: #9aa6bd; margin-bottom: 36px; font-size: 0.95rem; }
+  .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .unit { background: rgba(255,255,255,0.03); border: 1px solid rgba(245,215,142,0.18); border-radius: 18px; padding: 20px 8px; backdrop-filter: blur(6px); }
+  .num { font-size: clamp(3rem, 12vw, 9rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; background: linear-gradient(180deg, #fff 0%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .label { margin-top: 10px; text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.75rem; color: #9aa6bd; }
+  .status { margin-top: 24px; font-size: 1.1rem; color: var(--gold); min-height: 1.5em; }
+  .videos { margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; }
+  .card h2 { font-size: 0.9rem; font-weight: 600; padding: 14px 16px; color: #cfd6e6; text-align: left; letter-spacing: 0.05em; }
+  .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  footer { margin-top: 40px; font-size: 0.8rem; color: #5d6780; }
+  @media (max-width: 560px) { .clock { gap: 8px; } .unit { padding: 14px 4px; border-radius: 14px; } }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <div class="eyebrow">Countdown</div>
+  <h1>Until Christmas Eve</h1>
+  <div class="target">Thursday, December 24, 2026 at 20:00 Paris time</div>
+  <div class="clock">
+    <div class="unit"><div class="num" id="d">00</div><div class="label">Days</div></div>
+    <div class="unit"><div class="num" id="h">00</div><div class="label">Hours</div></div>
+    <div class="unit"><div class="num" id="m">00</div><div class="label">Minutes</div></div>
+    <div class="unit"><div class="num" id="s">00</div><div class="label">Seconds</div></div>
+  </div>
+  <div class="status" id="status"></div>
+  <section class="videos">
+    <div class="card">
+      <h2>Holiday Lofi</h2>
+      <div class="frame"><iframe src="https://www.youtube.com/embed/p2CHjlsbg5E" title="Holiday lofi music" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    </div>
+    <div class="card">
+      <h2>Live Holiday Stream</h2>
+      <div class="frame"><iframe src="https://www.youtube.com/embed/mSX3OyW9Rao" title="Live holiday stream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    </div>
+  </section>
+  <footer>Counting down to 20:00 CET on December 24, 2026</footer>
+</main>
+<script>
+(function () {
+  // Christmas Eve 2026, 20:00 Paris time (CET, UTC+1)
+  var TARGET = Date.parse("2026-12-24T20:00:00+01:00");
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+
+  function tick() {
+    var diff = TARGET - Date.now();
+    if (diff <= 0) {
+      ['d', 'h', 'm', 's'].forEach(function (k) { $(k).textContent = '00'; });
+      $('status').textContent = 'Merry Christmas Eve!';
+      return;
+    }
+    var total = Math.floor(diff / 1000);
+    $('d').textContent = pad(Math.floor(total / 86400));
+    $('h').textContent = pad(Math.floor((total % 86400) / 3600));
+    $('m').textContent = pad(Math.floor((total % 3600) / 60));
+    $('s').textContent = pad(total % 60);
+    $('status').textContent = '';
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // Lightweight 2D falling snow
+  var canvas = $('snow');
+  var ctx = canvas.getContext('2d');
+  var flakes = [];
+  var COUNT = window.innerWidth < 600 ? 60 : 120;
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function make(initial) {
+    return {
+      x: Math.random() * window.innerWidth,
+      y: initial ? Math.random() * window.innerHeight : -10,
+      r: Math.random() * 2.5 + 0.8,
+      vy: Math.random() * 0.6 + 0.3,
+      vx: Math.random() * 0.4 - 0.2,
+      drift: Math.random() * Math.PI * 2,
+      alpha: Math.random() * 0.5 + 0.4
+    };
+  }
+
+  function init() {
+    resize();
+    flakes = [];
+    for (var i = 0; i < COUNT; i++) flakes.push(make(true));
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.drift += 0.01;
+      f.x += f.vx + Math.sin(f.drift) * 0.3;
+      f.y += f.vy;
+      if (f.y > window.innerHeight + 10) { flakes[i] = make(false); continue; }
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', init);
+  init();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
