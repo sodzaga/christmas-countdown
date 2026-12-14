@@ -27,7 +27,8 @@
   .target { color: #e3e9f5; margin-bottom: 28px; font-size: 0.95rem; text-shadow: 0 1px 10px rgba(0,0,0,0.85); }
   .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 900px; margin: 0 auto; }
   .unit { background: rgba(10,20,35,0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(245,215,142,0.5); border-radius: 18px; padding: 18px 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12); }
-  .num { font-size: clamp(3rem, 11vw, 8rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; background: linear-gradient(180deg, #fff 0%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(245,215,142,0.35)) drop-shadow(0 2px 3px rgba(0,0,0,0.9)); }
+  .num { font-size: clamp(3rem, 11vw, 8rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; background: linear-gradient(100deg, #b8860b 0%, #f5d78e 18%, #fff4c9 30%, #e0a94e 45%, #f5d78e 60%, #c8862a 78%, #ffe9a8 90%, #b8860b 100%); background-size: 300% 300%; animation: goldShift 5s ease-in-out infinite; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 0 10px rgba(245,215,142,0.35)) drop-shadow(0 2px 3px rgba(0,0,0,0.9)); }
+  @keyframes goldShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
   .label { margin-top: 10px; text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.72rem; color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,0.95); }
   .status { margin-top: 20px; font-size: 1.1rem; color: var(--gold); min-height: 1.5em; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
   footer { margin-top: 28px; font-size: 0.78rem; color: #c3cde0; text-shadow: 0 1px 8px rgba(0,0,0,0.85); }
@@ -139,7 +140,7 @@
   .puff.b { animation-delay: -2.3s; }
   .puff.c { animation-delay: -4.6s; }
   @keyframes puff { 0% { transform: translate(0,0) scale(0.5); opacity: 0; } 15% { opacity: 0.32; } 100% { transform: translate(14px,-80px) scale(2.6); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge { animation: none !important; } .door, .w-scene, .frost, .sh, .cur, .w-frame { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge, .num { animation: none !important; } .door, .w-scene, .frost, .sh, .cur, .w-frame { transition: none !important; } }
 </style>
 </head>
 <body>
