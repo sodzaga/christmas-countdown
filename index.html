@@ -21,7 +21,7 @@
   }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   .veil { position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgba(7,9,15,0.05) 0%, rgba(7,9,15,0.15) 60%, rgba(7,9,15,0.3) 100%); }
+    background: linear-gradient(180deg, rgba(7,9,15,0.05) 0%, rgba(7,9,15,0.12) 60%, rgba(7,9,15,0.25) 100%); }
   #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
   main { position: relative; z-index: 3; width: 100%; max-width: 1100px; text-align: center; }
   .eyebrow { letter-spacing: 0.35em; text-transform: uppercase; font-size: 0.8rem; color: var(--green); margin-bottom: 12px; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
@@ -32,12 +32,16 @@
   .num { font-size: clamp(3rem, 11vw, 8rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; background: linear-gradient(180deg, #fff 0%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
   .label { margin-top: 10px; text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.72rem; color: #c9d3e6; }
   .status { margin-top: 20px; font-size: 1.1rem; color: var(--gold); min-height: 1.5em; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
-  .videos { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-  .card { width: 300px; max-width: 100%; background: rgba(6,10,20,0.78); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; overflow: hidden; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-  .card h2 { font-size: 0.72rem; font-weight: 600; padding: 9px 12px; color: #cfd6e6; text-align: left; letter-spacing: 0.08em; text-transform: uppercase; }
+  footer { margin-top: 28px; font-size: 0.78rem; color: #c3cde0; text-shadow: 0 1px 8px rgba(0,0,0,0.85); }
+  /* Compact docked music widget, bottom-right */
+  #dock { position: fixed; right: 14px; bottom: 14px; z-index: 5; width: 220px; max-width: calc(100vw - 28px); font-size: 0.72rem; }
+  #dock .toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(6,10,20,0.85); color: #e3e9f5; border: 1px solid rgba(245,215,142,0.3); border-radius: 10px; padding: 7px 10px; font: inherit; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+  #dock .panel { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  #dock[data-open="false"] .panel { display: none; }
+  .card { width: 220px; max-width: 100%; background: rgba(6,10,20,0.85); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+  .card .cap { padding: 5px 8px; color: #cfd6e6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.64rem; }
   .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; }
   .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  footer { margin-top: 28px; font-size: 0.78rem; color: #c3cde0; text-shadow: 0 1px 8px rgba(0,0,0,0.85); }
   @media (max-width: 560px) { .clock { gap: 8px; } .unit { padding: 12px 4px; border-radius: 14px; } }
   .win { animation: flicker 4.2s ease-in-out infinite; }
   .win.b { animation-duration: 6.1s; animation-delay: -2s; }
@@ -52,29 +56,60 @@
 <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#070d24"/>
-      <stop offset="0.55" stop-color="#16294d"/>
-      <stop offset="1" stop-color="#3b5a80"/>
+      <stop offset="0" stop-color="#060b1f"/>
+      <stop offset="0.55" stop-color="#15264a"/>
+      <stop offset="1" stop-color="#3a5a80"/>
     </linearGradient>
     <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#eef3fa"/>
-      <stop offset="1" stop-color="#9fb1c9"/>
+      <stop offset="0" stop-color="#f1f5fb"/>
+      <stop offset="1" stop-color="#94a8c3"/>
     </linearGradient>
     <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#c23a42"/>
-      <stop offset="1" stop-color="#7d1f27"/>
+      <stop offset="1" stop-color="#6e1b23"/>
     </linearGradient>
-    <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="snowG" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#c4d3e4"/>
+      <stop offset="0.6" stop-color="#e7eef7"/>
+      <stop offset="1" stop-color="#adc0d6"/>
     </linearGradient>
+    <radialGradient id="ball" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#e4ecf6"/>
+      <stop offset="0.9" stop-color="#9fb4cc"/>
+      <stop offset="1" stop-color="#7f96b3"/>
+    </radialGradient>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#ffc96b" stop-opacity="0.5"/>
       <stop offset="1" stop-color="#ffc96b" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe3a0" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coatShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.05"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3cfb0"/>
+      <stop offset="1" stop-color="#c99877"/>
+    </linearGradient>
+    <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f7fc"/>
+      <stop offset="1" stop-color="#b5c7dc"/>
+    </linearGradient>
+    <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3550"/>
+      <stop offset="1" stop-color="#151d30"/>
+    </linearGradient>
     <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
       <feGaussianBlur stdDeviation="3" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2"/>
     </filter>
   </defs>
 
@@ -84,10 +119,10 @@
   <g id="far"></g>
   <g id="mid"></g>
 
-  <!-- Street and sidewalks -->
-  <rect x="0" y="712" width="1600" height="24" fill="#dbe6f2"/>
-  <rect x="0" y="734" width="1600" height="4" fill="#7d8fa8"/>
-  <rect x="0" y="738" width="1600" height="162" fill="#1c2538"/>
+  <!-- Street, curb and sidewalks -->
+  <rect x="0" y="712" width="1600" height="24" fill="url(#snowGround)"/>
+  <rect x="0" y="734" width="1600" height="5" fill="#6f819c"/>
+  <rect x="0" y="739" width="1600" height="161" fill="url(#asphalt)"/>
   <g id="roadsnow"></g>
   <g id="trees"></g>
   <g id="lamps"></g>
@@ -110,25 +145,39 @@
     <div class="unit"><div class="num" id="s">00</div><div class="label">Seconds</div></div>
   </div>
   <div class="status" id="status"></div>
-  <section class="videos">
+  <footer>Counting down to 20:00 CET on December 24, 2026</footer>
+</main>
+
+<aside id="dock" data-open="true">
+  <button class="toggle" id="dockToggle" aria-expanded="true">Holiday music <span id="dockArrow">&#9662;</span></button>
+  <div class="panel">
     <div class="card">
-      <h2>Holiday Lofi</h2>
+      <div class="cap">Holiday Lofi</div>
       <div class="frame"><iframe src="https://www.youtube.com/embed/p2CHjlsbg5E" title="Holiday lofi music" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
     </div>
     <div class="card">
-      <h2>Live Holiday Stream</h2>
+      <div class="cap">Live Holiday Stream</div>
       <div class="frame"><iframe src="https://www.youtube.com/embed/mSX3OyW9Rao" title="Live holiday stream" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
     </div>
-  </section>
-  <footer>Counting down to 20:00 CET on December 24, 2026</footer>
-</main>
+  </div>
+</aside>
+
 <script>
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Seeded random so the city layout is the same on every visit
+  // Collapsible dock
+  var dock = $('dock'), dockBtn = $('dockToggle');
+  dockBtn.addEventListener('click', function () {
+    var open = dock.getAttribute('data-open') !== 'true';
+    dock.setAttribute('data-open', String(open));
+    dockBtn.setAttribute('aria-expanded', String(open));
+    $('dockArrow').innerHTML = open ? '&#9662;' : '&#9656;';
+  });
+
+  // Seeded random so the layout is stable across visits
   function rng(a) {
     return function () {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -159,23 +208,21 @@
   setInterval(tick, 1000);
 
   // Stars
-  var r0 = rng(7);
-  var stars = '';
+  var r0 = rng(7), stars = '';
   for (var s = 0; s < 90; s++) {
-    var sx = r0() * 1600, sy = r0() * 430, sr = 0.6 + r0() * 1.4;
-    stars += '<circle class="' + (r0() < 0.3 ? 'twinkle' : '') + '" cx="' + sx.toFixed(0) + '" cy="' + sy.toFixed(0) + '" r="' + sr.toFixed(1) + '" fill="#fff" opacity="' + (0.5 + r0() * 0.5).toFixed(2) + '"/>';
+    stars += '<circle class="' + (r0() < 0.3 ? 'twinkle' : '') + '" cx="' + (r0() * 1600).toFixed(0) + '" cy="' + (r0() * 430).toFixed(0) + '" r="' + (0.6 + r0() * 1.4).toFixed(1) + '" fill="#fff" opacity="' + (0.5 + r0() * 0.5).toFixed(2) + '"/>';
   }
   $('stars').innerHTML = stars;
 
   // Santa's castle backdrop
-  var win = function (x, y, w, h, cls) {
+  function win(x, y, w, h, cls) {
     return '<rect class="' + (cls || 'win') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (w / 2).toFixed(1) + '" fill="#ffd27a" filter="url(#glow)"/>';
-  };
-  var crenels = function (x0, x1, y) {
+  }
+  function crenels(x0, x1, y) {
     var out = '';
     for (var x = x0; x < x1; x += 18) out += '<rect x="' + x + '" y="' + (y - 18) + '" width="11" height="18" fill="#dbe5f1"/>';
     return out;
-  };
+  }
   var castle = '';
   castle += '<ellipse cx="800" cy="380" rx="520" ry="340" fill="url(#halo)"/>';
   castle += '<path d="M380 640 Q420 560 470 540 L1130 540 Q1180 560 1220 640 Z" fill="#4d6585" opacity="0.8"/>';
@@ -193,7 +240,6 @@
   castle += '<path d="M1022 302 L1078 190 L1134 302 L1128 300 L1078 198 L1028 300 Z" fill="#fff" opacity="0.85"/>';
   castle += '<path d="M730 92 L800 8 L870 92 L862 90 L800 16 L738 90 Z" fill="#fff" opacity="0.85"/>';
   castle += '<path d="M800 -4 l7 16 17 1 -13 10 5 17 -16 -10 -16 10 5 -17 -13 -10 17 -1 z" fill="#ffd27a" filter="url(#glow)"/>';
-  // arched windows
   [[500, 360], [520, 360], [1060, 360], [1080, 360], [500, 430], [1060, 430]].forEach(function (p) {
     castle += win(p[0], p[1], 14, 30, 'win');
   });
@@ -203,8 +249,7 @@
   [[760, 150], [810, 150], [760, 230], [810, 230], [760, 310], [810, 310]].forEach(function (p, i) {
     castle += win(p[0], p[1], 14, 30, i % 2 ? 'win b' : 'win');
   });
-  castle += win(800 - 4, 500, 8, 16, 'win c');
-  // gate
+  castle += win(796, 500, 8, 16, 'win c');
   castle += '<path d="M764 640 V580 Q800 546 836 580 V640 Z" fill="#2b1f1b"/>';
   castle += '<path d="M764 640 V580 Q800 546 836 580 V640" fill="none" stroke="#ffd27a" stroke-width="3" filter="url(#glow)"/>';
   castle += win(776, 596, 12, 18, 'win b') + win(812, 596, 12, 18, 'win c');
@@ -232,14 +277,14 @@
   $('far').innerHTML = row(650, 90, 170, 11, ['#2a3d5e', '#33476b', '#25365a'], 0.4);
   $('mid').innerHTML = row(712, 120, 230, 23, ['#3a4f73', '#44597e', '#2f4366', '#4b5f80'], 0.5);
 
-  // Road snow patches
+  // Snow depth on the road and sidewalks
   var rr = rng(41), patches = '';
-  for (var p = 0; p < 26; p++) {
-    patches += '<ellipse cx="' + (rr() * 1600).toFixed(0) + '" cy="' + (745 + rr() * 150).toFixed(0) + '" rx="' + (20 + rr() * 60).toFixed(0) + '" ry="' + (3 + rr() * 4).toFixed(0) + '" fill="#e6eef7" opacity="' + (0.15 + rr() * 0.2).toFixed(2) + '"/>';
+  for (var p = 0; p < 30; p++) {
+    patches += '<ellipse cx="' + (rr() * 1600).toFixed(0) + '" cy="' + (742 + rr() * 150).toFixed(0) + '" rx="' + (30 + rr() * 80).toFixed(0) + '" ry="' + (4 + rr() * 6).toFixed(0) + '" fill="#e6eef7" opacity="' + (0.12 + rr() * 0.18).toFixed(2) + '" filter="url(#soft)"/>';
   }
   $('roadsnow').innerHTML = patches;
 
-  // Snowy pine trees along the back sidewalk
+  // Snowy pine trees
   function tree(x, y, s) {
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
       '<rect x="-3" y="-10" width="6" height="12" fill="#3d2b22"/>' +
@@ -257,74 +302,106 @@
   });
   $('trees').innerHTML = trees;
 
-  // Street lamps with warm glow
+  // Street lamps with soft pools of light on the snow
   var lamps = '';
   [120, 480, 860, 1240, 1520].forEach(function (x) {
+    lamps += '<ellipse cx="' + (x + 22) + '" cy="740" rx="90" ry="22" fill="url(#lampGlow)" opacity="0.35"/>';
     lamps += '<line x1="' + x + '" y1="716" x2="' + x + '" y2="600" stroke="#1d2a40" stroke-width="5"/>';
     lamps += '<path d="M' + x + ' 600 q 10 -10 22 -4" stroke="#1d2a40" stroke-width="3" fill="none"/>';
-    lamps += '<circle cx="' + (x + 22) + '" cy="598" r="30" fill="#ffd27a" opacity="0.16"/>';
+    lamps += '<circle cx="' + (x + 22) + '" cy="598" r="42" fill="url(#lampGlow)"/>';
     lamps += '<circle cx="' + (x + 22) + '" cy="598" r="5" fill="#fff1c2" filter="url(#glow)"/>';
   });
   $('lamps').innerHTML = lamps;
 
   // Zebra crosswalks
   var cross = '';
-  [[330, 0], [1150, 0]].forEach(function (c) {
+  [330, 1150].forEach(function (x0) {
     for (var i = 0; i < 7; i++) {
-      cross += '<rect x="' + (c[0] + i * 22) + '" y="770" width="12" height="72" fill="#e8eef6" opacity="0.82"/>';
+      cross += '<rect x="' + (x0 + i * 22) + '" y="772" width="12" height="70" fill="#e8eef6" opacity="0.8"/>';
     }
   });
   $('cross').innerHTML = cross;
 
-  // Snowman builder (feet at x,y; s scales the whole figure)
+  // Snowman: shaded spheres with a soft contact shadow, carrot nose, coal buttons, wool scarf
   function snowman(x, y, s, hat, scarf) {
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
-      '<ellipse cx="0" cy="2" rx="50" ry="9" fill="#000" opacity="0.28"/>' +
-      '<circle cx="0" cy="-38" r="38" fill="url(#snowG)"/>' +
-      '<circle cx="0" cy="-88" r="29" fill="url(#snowG)"/>' +
-      '<circle cx="0" cy="-131" r="21" fill="url(#snowG)"/>' +
-      '<path d="M-26 -50 Q0 -42 26 -50" stroke="#9fb1c9" stroke-width="1.5" fill="none" opacity="0.6"/>' +
-      '<rect x="-17" y="-156" width="34" height="6" rx="2" fill="' + hat + '"/>' +
-      '<rect x="-12" y="-176" width="24" height="21" rx="3" fill="' + hat + '"/>' +
-      '<rect x="-12" y="-158" width="24" height="4" fill="#c0392b"/>' +
-      '<circle cx="-7" cy="-135" r="2.4" fill="#111"/><circle cx="7" cy="-135" r="2.4" fill="#111"/>' +
-      '<path d="M-3 -127 L19 -121 L-3 -119 Z" fill="#f08a24"/>' +
-      '<path d="M-8 -119 Q0 -114 8 -119" stroke="#111" stroke-width="1.8" fill="none"/>' +
-      '<rect x="-22" y="-111" width="44" height="9" rx="3" fill="' + scarf + '"/>' +
-      '<rect x="10" y="-104" width="8" height="22" rx="2" fill="' + scarf + '"/>' +
-      '<circle cx="0" cy="-94" r="3.2" fill="#111"/><circle cx="0" cy="-74" r="3.2" fill="#111"/><circle cx="0" cy="-54" r="3.2" fill="#111"/>' +
-      '<path d="M-24 -84 L-56 -108 M24 -88 L56 -110" stroke="#5a3e2c" stroke-width="4" stroke-linecap="round"/>' +
+      '<ellipse cx="4" cy="3" rx="62" ry="11" fill="#0a1222" opacity="0.4" filter="url(#soft)"/>' +
+      '<circle cx="0" cy="-38" r="40" fill="url(#ball)"/>' +
+      '<circle cx="0" cy="-92" r="30" fill="url(#ball)"/>' +
+      '<circle cx="0" cy="-136" r="22" fill="url(#ball)"/>' +
+      '<path d="M-30 -54 Q0 -44 30 -54" stroke="#8aa0bb" stroke-width="1.6" fill="none" opacity="0.55"/>' +
+      '<path d="M-26 -100 Q0 -92 26 -100" stroke="#8aa0bb" stroke-width="1.4" fill="none" opacity="0.5"/>' +
+      '<rect x="-18" y="-160" width="36" height="6" rx="2" fill="' + hat + '"/>' +
+      '<rect x="-13" y="-182" width="26" height="23" rx="3" fill="' + hat + '"/>' +
+      '<rect x="-13" y="-162" width="26" height="4" fill="#c0392b"/>' +
+      '<circle cx="-7" cy="-139" r="2.6" fill="#0d0d0d"/><circle cx="7" cy="-139" r="2.6" fill="#0d0d0d"/>' +
+      '<path d="M-3 -131 L20 -125 L-3 -122 Z" fill="#f08a24"/>' +
+      '<path d="M-8 -121 Q0 -116 8 -121" stroke="#0d0d0d" stroke-width="1.8" fill="none"/>' +
+      '<path d="M-24 -116 Q0 -108 24 -116 L24 -106 Q0 -98 -24 -106 Z" fill="' + scarf + '"/>' +
+      '<rect x="10" y="-104" width="8" height="24" rx="2" fill="' + scarf + '"/>' +
+      '<circle cx="0" cy="-96" r="3.2" fill="#0d0d0d"/><circle cx="0" cy="-74" r="3.2" fill="#0d0d0d"/><circle cx="0" cy="-52" r="3.2" fill="#0d0d0d"/>' +
+      '<path d="M-26 -84 L-60 -110 M26 -88 L60 -112" stroke="#5a3e2c" stroke-width="4" stroke-linecap="round"/>' +
       '</g>';
   }
-  $('midsnow').innerHTML = snowman(520, 726, 0.62, '#1d2636', '#c0392b') + snowman(1080, 728, 0.6, '#2f3e5c', '#f5d78e');
-  $('fgsnow').innerHTML = snowman(170, 872, 0.95, '#1d2636', '#c0392b') + snowman(1400, 878, 0.85, '#b8323b', '#f5d78e');
+  $('midsnow').innerHTML = snowman(520, 728, 0.6, '#1d2636', '#c0392b') + snowman(1080, 730, 0.58, '#2f3e5c', '#f5d78e');
+  $('fgsnow').innerHTML = snowman(170, 874, 0.95, '#1d2636', '#c0392b') + snowman(1400, 880, 0.85, '#b8323b', '#f5d78e');
 
-  // Walking townsfolk: detailed sprites with animated legs and arms
+  // Walking people: anatomical proportions (about 7.5 heads tall), shaded coats,
+  // jointed legs and arms that swing from hip and shoulder, knees that bend on the lift
   var PALS = [
-    { coat: '#b8323b', scarf: '#f5d78e', hat: '#2f3e5c', pants: '#2a2f3a' },
-    { coat: '#2e5a4c', scarf: '#c0392b', hat: '#f5d78e', pants: '#3b3b3b' },
-    { coat: '#3b5b8c', scarf: '#ffffff', hat: '#b8323b', pants: '#1f2633' },
-    { coat: '#6b4b8a', scarf: '#3ecf8e', hat: '#e9eef7', pants: '#2a2f3a' },
-    { coat: '#c77d2a', scarf: '#2f3e5c', hat: '#2a2a2a', pants: '#33302c' },
-    { coat: '#2a2f3a', scarf: '#e4474f', hat: '#c77d2a', pants: '#1a1f2a' }
+    { coat: '#7d2a31', scarf: '#c9a04b', hat: '#2f3e5c', pants: '#23272f', hair: '#3b2a20', skin: 'skin', tall: 1 },
+    { coat: '#2f5446', scarf: '#8e2b2b', hat: '#d9b460', pants: '#2e2e33', hair: '#1c1a18', skin: 'skin', tall: 0.96 },
+    { coat: '#34507a', scarf: '#e9eef7', hat: '#6e1f25', pants: '#1c2430', hair: '#a88b6c', skin: 'skin', tall: 1.03 },
+    { coat: '#4d3f63', scarf: '#2f8a6a', hat: '#e9eef7', pants: '#25282f', hair: '#2b2220', skin: 'skin', tall: 0.98 },
+    { coat: '#8a5a2b', scarf: '#2f3e5c', hat: '#2a2a2a', pants: '#30302e', hair: '#6a4a33', skin: 'skin', tall: 1.01 },
+    { coat: '#2b2f3a', scarf: '#b8323b', hat: '#a86d32', pants: '#1a1d26', hair: '#141210', skin: 'skin', tall: 0.94 }
   ];
+  function limb(len, w, color) {
+    return '<rect x="' + (-w / 2) + '" y="0" width="' + w + '" height="' + len + '" rx="' + (w / 2) + '" fill="' + color + '"/>';
+  }
   function personSVG(p) {
+    // Local units: feet at y=0, hips at y=-46, shoulders at y=-80, head top at y=-100
+    var skin = 'url(#skin)';
     return '<g class="walker"><g class="bob">' +
-      '<path class="leg" d="M-3.5 -14 L-3.5 0 M3.5 -14 L3.5 0" stroke="' + p.pants + '" stroke-width="4" stroke-linecap="round" fill="none"/>' +
-      '<path class="armL" d="M-7 -28 L-9 -14" stroke="' + p.coat + '" stroke-width="3.6" stroke-linecap="round" fill="none"/>' +
-      '<path class="armR" d="M7 -28 L9 -14" stroke="' + p.coat + '" stroke-width="3.6" stroke-linecap="round" fill="none"/>' +
-      '<path d="M-8 -31 L8 -31 L9 -12 L-9 -12 Z" fill="' + p.coat + '"/>' +
-      '<rect x="-5.5" y="-34" width="11" height="4" rx="1.5" fill="' + p.scarf + '"/>' +
-      '<circle cx="0" cy="-39" r="5.4" fill="#f1c9a5"/>' +
-      '<path d="M-6 -40 Q0 -53 6 -40 Z" fill="' + p.hat + '"/>' +
-      '<rect x="-7" y="-41" width="14" height="2" rx="1" fill="' + p.hat + '"/>' +
+      '<ellipse cx="0" cy="2" rx="11" ry="2.6" fill="#06101e" opacity="0.45"/>' +
+      // back arm
+      '<g class="armB" transform="translate(-8 -76)"><g class="aU">' + limb(18, 6, p.coat) +
+        '<g class="aF" transform="translate(0 18)">' + limb(15, 5, p.coat) + '<circle cx="0" cy="16" r="2.6" fill="#b98a6a"/></g></g></g>' +
+      // back leg
+      '<g class="legB" transform="translate(-4 -46)"><g class="lT">' + limb(23, 8, p.pants) +
+        '<g class="lS" transform="translate(0 23)">' + limb(22, 7, p.pants) +
+        '<path d="M-5 19 L5 19 L6 24 L-6 24 Z" fill="#15110e" transform="translate(-1 0)"/></g></g></g>' +
+      // torso: long coat with hem and shading
+      '<path d="M-11 -80 Q0 -84 11 -80 L13 -58 L14 -44 Q0 -40 -14 -44 L-13 -58 Z" fill="' + p.coat + '"/>' +
+      '<path d="M-11 -80 Q0 -84 11 -80 L13 -58 L14 -44 Q0 -40 -14 -44 L-13 -58 Z" fill="url(#coatShade)"/>' +
+      '<path d="M0 -78 L0 -46" stroke="#000" stroke-opacity="0.25" stroke-width="0.8"/>' +
+      '<rect x="-8" y="-62" width="5" height="1.6" fill="#000" opacity="0.35"/>' +
+      '<rect x="-14" y="-45" width="28" height="2" fill="#000" opacity="0.2"/>' +
+      // scarf and neck
+      '<rect x="-4.5" y="-88" width="9" height="6" fill="' + skin + '"/>' +
+      '<path d="M-10 -86 Q0 -80 10 -86 L11 -79 Q0 -73 -11 -79 Z" fill="' + p.scarf + '"/>' +
+      '<rect x="6" y="-80" width="4" height="12" rx="1.5" fill="' + p.scarf + '" transform="rotate(-6 8 -80)"/>' +
+      // head: face shape with hair and hat
+      '<ellipse cx="0" cy="-94" rx="6" ry="7.2" fill="' + skin + '"/>' +
+      '<path d="M-6.3 -97 Q-6 -104 0 -104 Q6 -104 6.3 -97 Q4 -101 0 -101 Q-4 -101 -6.3 -97 Z" fill="' + p.hair + '"/>' +
+      '<circle cx="-2.3" cy="-94" r="0.7" fill="#1a1412"/><circle cx="2.3" cy="-94" r="0.7" fill="#1a1412"/>' +
+      '<path d="M-1.4 -90.5 Q0 -89.6 1.4 -90.5" stroke="#8a5a46" stroke-width="0.6" fill="none"/>' +
+      '<path d="M-8 -99 Q0 -110 8 -99 L8 -97 L-8 -97 Z" fill="' + p.hat + '"/>' +
+      '<rect x="-8.5" y="-98.5" width="17" height="2.4" rx="1" fill="' + p.hat + '"/>' +
+      // front leg
+      '<g class="legF" transform="translate(4 -46)"><g class="lT">' + limb(23, 8, p.pants) +
+        '<g class="lS" transform="translate(0 23)">' + limb(22, 7, p.pants) +
+        '<path d="M-5 19 L5 19 L6 24 L-6 24 Z" fill="#15110e" transform="translate(-1 0)"/></g></g></g>' +
+      // front arm
+      '<g class="armF" transform="translate(8 -76)"><g class="aU">' + limb(18, 6, p.coat) +
+        '<g class="aF" transform="translate(0 18)">' + limb(15, 5, p.coat) + '<circle cx="0" cy="16" r="2.6" fill="#b98a6a"/></g></g></g>' +
       '</g></g>';
   }
   var walkersLayer = $('walkers');
   var lanes = [
-    { y: 722, s: 1.5, n: 3 },
-    { y: 772, s: 1.7, n: 2 },
-    { y: 838, s: 1.95, n: 3 }
+    { y: 724, s: 1.05, n: 3 },
+    { y: 780, s: 1.2, n: 2 },
+    { y: 846, s: 1.38, n: 3 }
   ];
   var rw = rng(99), walkers = [], pi = 0;
   lanes.forEach(function (lane) {
@@ -337,30 +414,42 @@
       walkers.push({
         el: el,
         bob: el.querySelector('.bob'),
-        leg: el.querySelector('.leg'),
-        armL: el.querySelector('.armL'),
-        armR: el.querySelector('.armR'),
+        legF: el.querySelector('.legF'), legB: el.querySelector('.legB'),
+        armF: el.querySelector('.armF'), armB: el.querySelector('.armB'),
+        lTF: el.querySelector('.legF .lT'), lSF: el.querySelector('.legF .lS'),
+        lTB: el.querySelector('.legB .lT'), lSB: el.querySelector('.legB .lS'),
+        aUF: el.querySelector('.armF .aU'), aFF: el.querySelector('.armF .aF'),
+        aUB: el.querySelector('.armB .aU'), aFB: el.querySelector('.armB .aF'),
         x: rw() * 1600,
         y: lane.y + (rw() * 6 - 3),
-        s: lane.s,
+        s: lane.s * pal.tall,
         dir: rw() < 0.5 ? 1 : -1,
-        speed: 0.25 + rw() * 0.3,
+        speed: 0.45 + rw() * 0.35,
         phase: rw() * Math.PI * 2
       });
     }
   });
 
   function placeWalker(w) {
-    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (w.dir * w.s).toFixed(2) + ' ' + w.s.toFixed(2) + ')');
+    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (w.dir * w.s).toFixed(3) + ' ' + w.s.toFixed(3) + ')');
   }
-  function poseWalker(w) {
-    var a = Math.sin(w.phase) * 5;
-    w.leg.setAttribute('d', 'M-3.5 -14 L' + (-3.5 + a).toFixed(1) + ' 0 M3.5 -14 L' + (3.5 - a).toFixed(1) + ' 0');
-    w.armL.setAttribute('d', 'M-7 -28 L' + (-9 - a * 0.5).toFixed(1) + ' -14');
-    w.armR.setAttribute('d', 'M7 -28 L' + (9 + a * 0.5).toFixed(1) + ' -14');
-    w.bob.setAttribute('transform', 'translate(0 ' + (-Math.abs(Math.sin(w.phase)) * 1).toFixed(2) + ')');
+  // Walk cycle: hip swing +/-24 deg, knee bends on the forward leg, arms counter-swing
+  function pose(w) {
+    var a = w.phase;
+    var swing = Math.sin(a) * 24;
+    var kneeF = Math.max(0, Math.sin(a + Math.PI / 2)) * 20;
+    var kneeB = Math.max(0, Math.sin(a - Math.PI / 2 + Math.PI)) * 20;
+    var fwd = 'rotate(' + swing.toFixed(1) + ')';
+    var bck = 'rotate(' + (-swing).toFixed(1) + ')';
+    w.legF.setAttribute('transform', 'translate(4 -46) ' + fwd);
+    w.legB.setAttribute('transform', 'translate(-4 -46) ' + bck);
+    w.lSF.setAttribute('transform', 'translate(0 23) rotate(' + (-kneeF).toFixed(1) + ')');
+    w.lSB.setAttribute('transform', 'translate(0 23) rotate(' + (-kneeB).toFixed(1) + ')');
+    w.armF.setAttribute('transform', 'translate(8 -76) rotate(' + (-swing * 0.7).toFixed(1) + ')');
+    w.armB.setAttribute('transform', 'translate(-8 -76) rotate(' + (swing * 0.7).toFixed(1) + ')');
+    w.bob.setAttribute('transform', 'translate(0 ' + (-Math.abs(Math.cos(a)) * 1.4).toFixed(2) + ')');
   }
-  walkers.forEach(function (w) { placeWalker(w); poseWalker(w); });
+  walkers.forEach(function (w) { placeWalker(w); pose(w); });
 
   var last = performance.now();
   function walk(now) {
@@ -368,11 +457,11 @@
     last = now;
     walkers.forEach(function (w) {
       w.x += w.dir * w.speed * dt;
-      w.phase += 0.14 * dt;
-      if (w.x > 1680) { w.x = -80; }
-      if (w.x < -80) { w.x = 1680; }
+      w.phase += 0.16 * dt;
+      if (w.x > 1700) w.x = -100;
+      if (w.x < -100) w.x = 1700;
       placeWalker(w);
-      poseWalker(w);
+      pose(w);
     });
     if (!reduceMotion) requestAnimationFrame(walk);
   }
