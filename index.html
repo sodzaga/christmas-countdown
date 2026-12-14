@@ -26,7 +26,7 @@
   h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 600; margin-bottom: 8px; text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
   .target { color: #e3e9f5; margin-bottom: 28px; font-size: 0.95rem; text-shadow: 0 1px 10px rgba(0,0,0,0.85); }
   .countdown { position: relative; width: 100%; }
-  .garland { position: absolute; left: 50%; top: -44px; transform: translateX(-50%); width: calc(100% + 90px); max-width: 1000px; height: auto; overflow: visible; pointer-events: none; }
+  .garland { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
   .bulb { animation: garlandTw 3.4s ease-in-out infinite; }
   @keyframes garlandTw { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
   .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 900px; margin: 0 auto; }
@@ -273,7 +273,7 @@
   <h1 data-i18n="h1">Until Christmas Eve</h1>
   <div class="target" data-i18n="target">Thursday, December 24, 2026 at 20:00 Paris time</div>
   <div class="countdown">
-    <svg class="garland" id="garland" viewBox="0 0 1000 56" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <svg class="garland" id="garland" aria-hidden="true"></svg>
     <div class="clock">
     <div class="unit"><div class="num" id="d">00</div><div class="label" data-i18n="days">Days</div></div>
     <div class="unit"><div class="num" id="h">00</div><div class="label" data-i18n="hours">Hours</div></div>
@@ -449,27 +449,58 @@
     $('dockArrow').innerHTML = '&#9662;';
   });
 
-  // ---------- Garland of fairy lights framing the countdown ----------
+  // ---------- Evergreen garland with fairy lights wrapped around the countdown boxes ----------
   (function () {
-    var g = $('garland');
-    if (!g) return;
-    var W = 1000, base = 12, d = 22, cols = ['#fff1c4', '#f5d78e', '#d64545', '#3ecf8e'];
-    function yAt(t) { return base + 4 * d * t * (1 - t); }
-    var html = '';
-    html += '<path d="M0 ' + base + ' Q500 ' + (base + 2 * d) + ' 1000 ' + base + '" stroke="#0d3a28" stroke-width="9" fill="none" stroke-linecap="round"/>';
-    html += '<path d="M0 ' + base + ' Q500 ' + (base + 2 * d) + ' 1000 ' + base + '" stroke="#3ecf8e" stroke-width="6" stroke-dasharray="1.5 5" stroke-linecap="round" fill="none" opacity="0.5"/>';
-    for (var x = 10, n = 0; x <= 990; x += 26, n++) {
-      var ty = yAt(x / W) + (n % 2 ? 2 : -2);
-      html += '<ellipse cx="' + x + '" cy="' + ty.toFixed(1) + '" rx="8" ry="3.2" fill="#1d6b4a" transform="rotate(' + (n % 2 ? 25 : -25) + ' ' + x + ' ' + ty.toFixed(1) + ')"/>';
+    var g = $('garland'), clock = document.querySelector('.clock'), wrap = document.querySelector('.countdown');
+    if (!g || !clock || !wrap) return;
+    var PAD = 20, R = 18, NS2 = 'http://www.w3.org/2000/svg', cols = ['#fff1c4', '#f5d78e', '#d64545', '#3ecf8e'];
+    function el(tag, attrs) {
+      var n = document.createElementNS(NS2, tag);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      return n;
     }
-    for (var b = 0, bx = 20; bx <= 980; bx += 40, b++) {
-      var by = yAt(bx / W);
-      var c = cols[b % cols.length];
-      var delay = ((b * 0.37) % 3).toFixed(2);
-      html += '<rect x="' + (bx - 2.5) + '" y="' + (by + 3).toFixed(1) + '" width="5" height="4" rx="1" fill="#1b2a3a"/>';
-      html += '<circle class="bulb" cx="' + bx + '" cy="' + (by + 11).toFixed(1) + '" r="5" fill="' + c + '" filter="url(#glow)" style="animation-delay:-' + delay + 's"/>';
+    function layout() {
+      var box = clock.getBoundingClientRect(), par = wrap.getBoundingClientRect();
+      var w = box.width, h = box.height, W = w + 2 * PAD, H = h + 2 * PAD;
+      g.style.left = (box.left - par.left - PAD) + 'px';
+      g.style.top = (box.top - par.top - PAD) + 'px';
+      g.style.width = W + 'px';
+      g.style.height = H + 'px';
+      g.setAttribute('viewBox', '0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1));
+      g.innerHTML = '';
+      var rr = Math.min(R, w / 2, h / 2);
+      var d = 'M' + (PAD + rr) + ' ' + PAD + ' H' + (PAD + w - rr) + ' A' + rr + ' ' + rr + ' 0 0 1 ' + (PAD + w) + ' ' + (PAD + rr) +
+        ' V' + (PAD + h - rr) + ' A' + rr + ' ' + rr + ' 0 0 1 ' + (PAD + w - rr) + ' ' + (PAD + h) +
+        ' H' + (PAD + rr) + ' A' + rr + ' ' + rr + ' 0 0 1 ' + PAD + ' ' + (PAD + h - rr) +
+        ' V' + (PAD + rr) + ' A' + rr + ' ' + rr + ' 0 0 1 ' + (PAD + rr) + ' ' + PAD + ' Z';
+      var track = el('path', { d: d, id: 'gTrack', fill: 'none', stroke: 'none' });
+      g.appendChild(track);
+      g.appendChild(el('path', { d: d, fill: 'none', stroke: '#0d3a28', 'stroke-width': 8, 'stroke-linejoin': 'round' }));
+      g.appendChild(el('path', { d: d, fill: 'none', stroke: '#3ecf8e', 'stroke-width': 4, 'stroke-dasharray': '1 6', 'stroke-linecap': 'round', opacity: 0.45 }));
+      var L = track.getTotalLength(), i, p, q, ang, side;
+      // Needle clusters, alternating outside and inside the path
+      for (i = 0, side = 0; i < L; i += 9, side++) {
+        p = track.getPointAtLength(i);
+        q = track.getPointAtLength((i + 1) % L);
+        ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
+        var off = (side % 2 ? 4 : -4);
+        var nx = p.x - Math.sin(ang * Math.PI / 180) * off, ny = p.y + Math.cos(ang * Math.PI / 180) * off;
+        g.appendChild(el('ellipse', { cx: nx.toFixed(1), cy: ny.toFixed(1), rx: 7, ry: 2.8, fill: side % 3 ? '#1d6b4a' : '#246f50', transform: 'rotate(' + (ang + (side % 2 ? 35 : -35)).toFixed(1) + ' ' + nx.toFixed(1) + ' ' + ny.toFixed(1) + ')' }));
+      }
+      // Bulbs with sockets, spaced around the whole perimeter
+      var nb = Math.max(12, Math.round(L / 34)), step = L / nb;
+      for (i = 0; i < nb; i++) {
+        var t = i * step;
+        p = track.getPointAtLength(t);
+        var c = cols[i % cols.length];
+        var delay = ((i * 0.37) % 3).toFixed(2);
+        g.appendChild(el('circle', { cx: p.x.toFixed(1), cy: (p.y + 4).toFixed(1), r: 2.6, fill: '#1b2a3a' }));
+        g.appendChild(el('circle', { 'class': 'bulb', cx: p.x.toFixed(1), cy: (p.y + 8).toFixed(1), r: 4.6, fill: c, filter: 'url(#glow)', style: 'animation-delay:-' + delay + 's' }));
+      }
     }
-    g.innerHTML = html;
+    layout();
+    window.addEventListener('resize', layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   })();
 
   // ---------- Advent calendar ----------
