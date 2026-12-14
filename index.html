@@ -56,17 +56,14 @@
 <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#060b1f"/>
-      <stop offset="0.55" stop-color="#15264a"/>
+      <stop offset="0" stop-color="#050a1c"/>
+      <stop offset="0.55" stop-color="#14244a"/>
       <stop offset="1" stop-color="#3a5a80"/>
     </linearGradient>
-    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f1f5fb"/>
-      <stop offset="1" stop-color="#94a8c3"/>
-    </linearGradient>
-    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c23a42"/>
-      <stop offset="1" stop-color="#6e1b23"/>
+    <linearGradient id="ridgeShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dfeaf8" stop-opacity="0.22"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#02050d" stop-opacity="0.5"/>
     </linearGradient>
     <linearGradient id="snowG" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
@@ -79,9 +76,10 @@
       <stop offset="0.9" stop-color="#9fb4cc"/>
       <stop offset="1" stop-color="#7f96b3"/>
     </radialGradient>
-    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffc96b" stop-opacity="0.5"/>
-      <stop offset="1" stop-color="#ffc96b" stop-opacity="0"/>
+    <radialGradient id="moonHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e8f0ff" stop-opacity="0.5"/>
+      <stop offset="0.35" stop-color="#b9cfee" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#b9cfee" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#ffe3a0" stop-opacity="0.7"/>
@@ -115,7 +113,8 @@
 
   <rect width="1600" height="900" fill="url(#sky)"/>
   <g id="stars"></g>
-  <g id="castle"></g>
+  <g id="moon"></g>
+  <g id="mountains"></g>
   <g id="far"></g>
   <g id="mid"></g>
 
@@ -214,48 +213,64 @@
   }
   $('stars').innerHTML = stars;
 
-  // Santa's castle backdrop
+  // Moon with halo and a moonlit highlight on the peaks
+  $('moon').innerHTML =
+    '<circle cx="1250" cy="140" r="300" fill="url(#moonHalo)"/>' +
+    '<circle cx="1250" cy="140" r="46" fill="#f7f9ff" filter="url(#glow)"/>' +
+    '<circle cx="1238" cy="130" r="8" fill="#d9e2f0" opacity="0.5"/>' +
+    '<circle cx="1262" cy="152" r="5" fill="#d9e2f0" opacity="0.4"/>' +
+    '<ellipse cx="1250" cy="380" rx="420" ry="200" fill="url(#moonHalo)" opacity="0.35"/>';
+
+  // Alpine ranges: midpoint-displaced ridgelines, snow above a jagged snowline,
+  // rock below it, a moonlit left face and a shadowed right face
+  function ridgeHeights(seed, levels, rough) {
+    var r = rng(seed), n = Math.pow(2, levels), h = new Array(n + 1);
+    h[0] = r(); h[n] = r();
+    var step = n, scale = 1;
+    while (step > 1) {
+      var half = step / 2;
+      for (var i = half; i < n; i += step) h[i] = (h[i - half] + h[i + half]) / 2 + (r() - 0.5) * scale;
+      step = half; scale *= rough;
+    }
+    var mn = Math.min.apply(null, h), mx = Math.max.apply(null, h);
+    for (var k = 0; k <= n; k++) h[k] = (h[k] - mn) / (mx - mn || 1);
+    return h;
+  }
+  function openPath(pts) {
+    return 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1) + pts.slice(1).map(function (p) {
+      return ' L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    }).join('');
+  }
+  function closedPath(pts, bottom) {
+    return openPath(pts) + ' L1640 ' + bottom + ' L-40 ' + bottom + ' Z';
+  }
+  function range(cfg) {
+    var h = ridgeHeights(cfg.seed, cfg.levels, cfg.rough), n = h.length - 1, r = rng(cfg.seed + 500);
+    var ridge = [], clamp = [];
+    for (var i = 0; i <= n; i++) {
+      var x = -40 + (i / n) * 1680;
+      var y = cfg.baseY - cfg.amp * Math.pow(h[i], 1.25);
+      var snowLine = cfg.baseY - cfg.amp * cfg.snowFrac + (r() - 0.5) * 22;
+      ridge.push([x, y]);
+      clamp.push([x, Math.max(y, snowLine)]);
+    }
+    var bottom = cfg.baseY + 240;
+    var out = '';
+    out += '<path d="' + closedPath(ridge, bottom) + '" fill="' + cfg.snow + '"/>';
+    out += '<path d="' + closedPath(clamp, bottom) + '" fill="' + cfg.rock + '"/>';
+    out += '<path d="' + closedPath(ridge, bottom) + '" fill="url(#ridgeShade)" opacity="' + cfg.shade + '"/>';
+    out += '<path d="' + openPath(ridge) + '" fill="none" stroke="#dfeaf8" stroke-width="1.2" opacity="0.4"/>';
+    return out;
+  }
+  $('mountains').innerHTML =
+    range({ seed: 31, levels: 7, rough: 0.55, baseY: 520, amp: 300, snowFrac: 0.42, snow: '#b9cbe0', rock: '#4a5f82', shade: 0.75 }) +
+    range({ seed: 57, levels: 7, rough: 0.5, baseY: 600, amp: 240, snowFrac: 0.4, snow: '#dfe8f4', rock: '#2f4368', shade: 0.8 }) +
+    range({ seed: 83, levels: 6, rough: 0.5, baseY: 668, amp: 150, snowFrac: 0.3, snow: '#f1f6fc', rock: '#1c2b47', shade: 0.9 });
+
+  // City rows: procedural building rows with lit windows and snowy roofs
   function win(x, y, w, h, cls) {
     return '<rect class="' + (cls || 'win') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (w / 2).toFixed(1) + '" fill="#ffd27a" filter="url(#glow)"/>';
   }
-  function crenels(x0, x1, y) {
-    var out = '';
-    for (var x = x0; x < x1; x += 18) out += '<rect x="' + x + '" y="' + (y - 18) + '" width="11" height="18" fill="#dbe5f1"/>';
-    return out;
-  }
-  var castle = '';
-  castle += '<ellipse cx="800" cy="380" rx="520" ry="340" fill="url(#halo)"/>';
-  castle += '<path d="M380 640 Q420 560 470 540 L1130 540 Q1180 560 1220 640 Z" fill="#4d6585" opacity="0.8"/>';
-  castle += '<rect x="470" y="300" width="104" height="340" fill="url(#stone)"/>';
-  castle += '<rect x="1026" y="300" width="104" height="340" fill="url(#stone)"/>';
-  castle += '<rect x="606" y="230" width="388" height="410" fill="url(#stone)"/>';
-  castle += '<rect x="736" y="90" width="128" height="550" fill="url(#stone)"/>';
-  castle += '<rect x="606" y="616" width="388" height="24" fill="#8ea2bd" opacity="0.5"/>';
-  castle += crenels(470, 574, 300) + crenels(1026, 1130, 300) + crenels(606, 994, 230) + crenels(736, 864, 90);
-  castle += '<polygon points="466,302 522,190 578,302" fill="url(#roof)"/>';
-  castle += '<polygon points="1022,302 1078,190 1134,302" fill="url(#roof)"/>';
-  castle += '<polygon points="600,236 800,160 1000,236" fill="url(#roof)"/>';
-  castle += '<polygon points="730,92 800,8 870,92" fill="url(#roof)"/>';
-  castle += '<path d="M466 302 L522 190 L578 302 L572 300 L522 198 L472 300 Z" fill="#fff" opacity="0.85"/>';
-  castle += '<path d="M1022 302 L1078 190 L1134 302 L1128 300 L1078 198 L1028 300 Z" fill="#fff" opacity="0.85"/>';
-  castle += '<path d="M730 92 L800 8 L870 92 L862 90 L800 16 L738 90 Z" fill="#fff" opacity="0.85"/>';
-  castle += '<path d="M800 -4 l7 16 17 1 -13 10 5 17 -16 -10 -16 10 5 -17 -13 -10 17 -1 z" fill="#ffd27a" filter="url(#glow)"/>';
-  [[500, 360], [520, 360], [1060, 360], [1080, 360], [500, 430], [1060, 430]].forEach(function (p) {
-    castle += win(p[0], p[1], 14, 30, 'win');
-  });
-  [[640, 300], [680, 300], [920, 300], [960, 300], [640, 380], [680, 380], [920, 380], [960, 380], [640, 460], [680, 460], [920, 460], [960, 460]].forEach(function (p, i) {
-    castle += win(p[0], p[1], 16, 34, i % 3 === 0 ? 'win b' : (i % 3 === 1 ? 'win c' : 'win'));
-  });
-  [[760, 150], [810, 150], [760, 230], [810, 230], [760, 310], [810, 310]].forEach(function (p, i) {
-    castle += win(p[0], p[1], 14, 30, i % 2 ? 'win b' : 'win');
-  });
-  castle += win(796, 500, 8, 16, 'win c');
-  castle += '<path d="M764 640 V580 Q800 546 836 580 V640 Z" fill="#2b1f1b"/>';
-  castle += '<path d="M764 640 V580 Q800 546 836 580 V640" fill="none" stroke="#ffd27a" stroke-width="3" filter="url(#glow)"/>';
-  castle += win(776, 596, 12, 18, 'win b') + win(812, 596, 12, 18, 'win c');
-  $('castle').innerHTML = castle;
-
-  // Procedural building rows with lit windows and snowy roofs
   function row(baseY, minH, maxH, seed, colors, litChance) {
     var r = rng(seed), out = '', x = -20;
     while (x < 1620) {
@@ -346,7 +361,7 @@
   $('midsnow').innerHTML = snowman(520, 728, 0.6, '#1d2636', '#c0392b') + snowman(1080, 730, 0.58, '#2f3e5c', '#f5d78e');
   $('fgsnow').innerHTML = snowman(170, 874, 0.95, '#1d2636', '#c0392b') + snowman(1400, 880, 0.85, '#b8323b', '#f5d78e');
 
-  // Walking people: anatomical proportions (about 7.5 heads tall), shaded coats,
+  // Walking people: anatomical proportions, shaded coats,
   // jointed legs and arms that swing from hip and shoulder, knees that bend on the lift
   var PALS = [
     { coat: '#7d2a31', scarf: '#c9a04b', hat: '#2f3e5c', pants: '#23272f', hair: '#3b2a20', skin: 'skin', tall: 1 },
@@ -364,35 +379,28 @@
     var skin = 'url(#skin)';
     return '<g class="walker"><g class="bob">' +
       '<ellipse cx="0" cy="2" rx="11" ry="2.6" fill="#06101e" opacity="0.45"/>' +
-      // back arm
       '<g class="armB" transform="translate(-8 -76)"><g class="aU">' + limb(18, 6, p.coat) +
         '<g class="aF" transform="translate(0 18)">' + limb(15, 5, p.coat) + '<circle cx="0" cy="16" r="2.6" fill="#b98a6a"/></g></g></g>' +
-      // back leg
       '<g class="legB" transform="translate(-4 -46)"><g class="lT">' + limb(23, 8, p.pants) +
         '<g class="lS" transform="translate(0 23)">' + limb(22, 7, p.pants) +
         '<path d="M-5 19 L5 19 L6 24 L-6 24 Z" fill="#15110e" transform="translate(-1 0)"/></g></g></g>' +
-      // torso: long coat with hem and shading
       '<path d="M-11 -80 Q0 -84 11 -80 L13 -58 L14 -44 Q0 -40 -14 -44 L-13 -58 Z" fill="' + p.coat + '"/>' +
       '<path d="M-11 -80 Q0 -84 11 -80 L13 -58 L14 -44 Q0 -40 -14 -44 L-13 -58 Z" fill="url(#coatShade)"/>' +
       '<path d="M0 -78 L0 -46" stroke="#000" stroke-opacity="0.25" stroke-width="0.8"/>' +
       '<rect x="-8" y="-62" width="5" height="1.6" fill="#000" opacity="0.35"/>' +
       '<rect x="-14" y="-45" width="28" height="2" fill="#000" opacity="0.2"/>' +
-      // scarf and neck
       '<rect x="-4.5" y="-88" width="9" height="6" fill="' + skin + '"/>' +
       '<path d="M-10 -86 Q0 -80 10 -86 L11 -79 Q0 -73 -11 -79 Z" fill="' + p.scarf + '"/>' +
       '<rect x="6" y="-80" width="4" height="12" rx="1.5" fill="' + p.scarf + '" transform="rotate(-6 8 -80)"/>' +
-      // head: face shape with hair and hat
       '<ellipse cx="0" cy="-94" rx="6" ry="7.2" fill="' + skin + '"/>' +
       '<path d="M-6.3 -97 Q-6 -104 0 -104 Q6 -104 6.3 -97 Q4 -101 0 -101 Q-4 -101 -6.3 -97 Z" fill="' + p.hair + '"/>' +
       '<circle cx="-2.3" cy="-94" r="0.7" fill="#1a1412"/><circle cx="2.3" cy="-94" r="0.7" fill="#1a1412"/>' +
       '<path d="M-1.4 -90.5 Q0 -89.6 1.4 -90.5" stroke="#8a5a46" stroke-width="0.6" fill="none"/>' +
       '<path d="M-8 -99 Q0 -110 8 -99 L8 -97 L-8 -97 Z" fill="' + p.hat + '"/>' +
       '<rect x="-8.5" y="-98.5" width="17" height="2.4" rx="1" fill="' + p.hat + '"/>' +
-      // front leg
       '<g class="legF" transform="translate(4 -46)"><g class="lT">' + limb(23, 8, p.pants) +
         '<g class="lS" transform="translate(0 23)">' + limb(22, 7, p.pants) +
         '<path d="M-5 19 L5 19 L6 24 L-6 24 Z" fill="#15110e" transform="translate(-1 0)"/></g></g></g>' +
-      // front arm
       '<g class="armF" transform="translate(8 -76)"><g class="aU">' + limb(18, 6, p.coat) +
         '<g class="aF" transform="translate(0 18)">' + limb(15, 5, p.coat) + '<circle cx="0" cy="16" r="2.6" fill="#b98a6a"/></g></g></g>' +
       '</g></g>';
@@ -416,10 +424,7 @@
         bob: el.querySelector('.bob'),
         legF: el.querySelector('.legF'), legB: el.querySelector('.legB'),
         armF: el.querySelector('.armF'), armB: el.querySelector('.armB'),
-        lTF: el.querySelector('.legF .lT'), lSF: el.querySelector('.legF .lS'),
-        lTB: el.querySelector('.legB .lT'), lSB: el.querySelector('.legB .lS'),
-        aUF: el.querySelector('.armF .aU'), aFF: el.querySelector('.armF .aF'),
-        aUB: el.querySelector('.armB .aU'), aFB: el.querySelector('.armB .aF'),
+        lSF: el.querySelector('.legF .lS'), lSB: el.querySelector('.legB .lS'),
         x: rw() * 1600,
         y: lane.y + (rw() * 6 - 3),
         s: lane.s * pal.tall,
@@ -433,16 +438,13 @@
   function placeWalker(w) {
     w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (w.dir * w.s).toFixed(3) + ' ' + w.s.toFixed(3) + ')');
   }
-  // Walk cycle: hip swing +/-24 deg, knee bends on the forward leg, arms counter-swing
   function pose(w) {
     var a = w.phase;
     var swing = Math.sin(a) * 24;
     var kneeF = Math.max(0, Math.sin(a + Math.PI / 2)) * 20;
     var kneeB = Math.max(0, Math.sin(a - Math.PI / 2 + Math.PI)) * 20;
-    var fwd = 'rotate(' + swing.toFixed(1) + ')';
-    var bck = 'rotate(' + (-swing).toFixed(1) + ')';
-    w.legF.setAttribute('transform', 'translate(4 -46) ' + fwd);
-    w.legB.setAttribute('transform', 'translate(-4 -46) ' + bck);
+    w.legF.setAttribute('transform', 'translate(4 -46) rotate(' + swing.toFixed(1) + ')');
+    w.legB.setAttribute('transform', 'translate(-4 -46) rotate(' + (-swing).toFixed(1) + ')');
     w.lSF.setAttribute('transform', 'translate(0 23) rotate(' + (-kneeF).toFixed(1) + ')');
     w.lSB.setAttribute('transform', 'translate(0 23) rotate(' + (-kneeB).toFixed(1) + ')');
     w.armF.setAttribute('transform', 'translate(8 -76) rotate(' + (-swing * 0.7).toFixed(1) + ')');
