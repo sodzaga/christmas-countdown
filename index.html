@@ -43,8 +43,15 @@
   /* Music dock, bottom-right */
   #dock { position: fixed; right: 14px; bottom: 14px; z-index: 5; width: 220px; max-width: calc(100vw - 28px); font-size: 0.72rem; }
   #dock .toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(6,10,20,0.9); color: #e3e9f5; border: 1px solid rgba(245,215,142,0.3); border-radius: 10px; padding: 7px 10px; font: inherit; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
-  #dock .panel { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-  #dock[data-open="false"] .panel { display: none; }
+  #dock .panel-wrap { display: grid; grid-template-rows: 1fr; margin-top: 8px; transition: grid-template-rows 380ms cubic-bezier(0.16, 1, 0.3, 1), margin-top 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+  #dock .panel { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; opacity: 1; transform: translateY(0); transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1), transform 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+  #dock[data-open="false"] .panel-wrap { grid-template-rows: 0fr; margin-top: 0; }
+  #dock[data-open="false"] .panel { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+  #dock[data-open="false"] .card { visibility: hidden; transition: visibility 0s linear 380ms; }
+  #dock .card { transition: visibility 0s linear 0s; }
+  #dock .toggle { transition: background 250ms ease, border-color 250ms ease; }
+  #dock #dockArrow { display: inline-block; transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+  #dock[data-open="false"] #dockArrow { transform: rotate(-90deg); }
   .card { width: 220px; max-width: 100%; background: rgba(6,10,20,0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
   .card .cap { padding: 5px 8px; color: #cfd6e6; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.64rem; }
   .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; }
@@ -140,7 +147,7 @@
   .puff.b { animation-delay: -2.3s; }
   .puff.c { animation-delay: -4.6s; }
   @keyframes puff { 0% { transform: translate(0,0) scale(0.5); opacity: 0; } 15% { opacity: 0.32; } 100% { transform: translate(14px,-80px) scale(2.6); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge, .num { animation: none !important; } .door, .w-scene, .frost, .sh, .cur, .w-frame { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .win, .twinkle, .puff, .door.shake, .badge, .num { animation: none !important; } .door, .w-scene, .frost, .sh, .cur, .w-frame, #dock .panel, #dock .panel-wrap, #dock #dockArrow, #dock .card { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -288,7 +295,7 @@
 
 <aside id="dock" data-open="true">
   <button class="toggle" id="dockToggle" aria-expanded="true"><span data-i18n="music">Holiday music</span> <span id="dockArrow">&#9662;</span></button>
-  <div class="panel">
+  <div class="panel-wrap"><div class="panel">
     <div class="card">
       <div class="cap" data-i18n="lofi">Holiday Lofi</div>
       <div class="frame"><iframe src="https://www.youtube.com/embed/p2CHjlsbg5E" title="Holiday lofi music" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
@@ -297,7 +304,7 @@
       <div class="cap" data-i18n="stream">Live Holiday Stream</div>
       <div class="frame"><iframe src="https://www.youtube.com/embed/mSX3OyW9Rao" title="Live holiday stream" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
     </div>
-  </div>
+  </div></div>
 </aside>
 
 <script>
@@ -425,7 +432,7 @@
     var open = dock.getAttribute('data-open') !== 'true';
     dock.setAttribute('data-open', String(open));
     dockBtn.setAttribute('aria-expanded', String(open));
-    $('dockArrow').innerHTML = open ? '&#9662;' : '&#9656;';
+    $('dockArrow').innerHTML = '&#9662;';
   });
 
   // ---------- Advent calendar ----------
