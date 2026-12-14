@@ -203,8 +203,11 @@
   .preview-card { position: fixed; z-index: 13; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 420px); max-height: 88vh; overflow-y: auto; background: linear-gradient(180deg, #14213d, #0b1426); border: 1px solid rgba(245,215,142,0.45); border-radius: 20px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); animation: setPop .28s cubic-bezier(.2,.9,.3,1.15) both; }
   .preview-card[hidden] { display: none; }
   .preview-stage { position: relative; height: 230px; border-radius: 14px; background: radial-gradient(ellipse at 50% 80%, rgba(245,215,142,0.22), rgba(10,18,34,0.9) 70%); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; }
-  .preview-stage svg { width: 200px; height: 220px; overflow: visible; }
+  .preview-stage svg { width: 100%; height: 100%; max-width: 260px; overflow: visible; display: block; }
   .preview-spin { font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #e3e9f5; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .zoom-row { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; color: #cfd6e6; font-size: 0.85rem; }
+  .zoom-row input { flex: 1; accent-color: var(--gold); min-height: 44px; }
+  .zoom-row span:last-child { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
   .preview-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--gold); font-weight: 600; }
   @media (hover: none) { .ped-pop button:active, .ward-items button:active, .ward-tabs button:active, .talk-next:active, .ward-save:active { transform: scale(0.97); } }
 </style>
@@ -426,56 +429,76 @@
     }
   } catch (e) {}
   var walkOn = false, snowOn = false;
-  // Drag physics: a dangling pick-up sway, then gravity and a squash landing.
+  // Drag physics: a pendulum sway driven by cursor velocity, with a dangling lag. On release it swings back, then gravity and a landing squash.
   var dragLoop = null;
+  var SWAY_K = 0.085, SWAY_C = 0.13;
   function startDrag(w) {
-    w.dragging = true; w.vx = 0; w.vy = 0; w.sway = 0; w.swayV = 0; w.squash = 0; w.squashV = 0; w.landed = false;
-    w.lift = 0; w.liftV = 0; w.legDangle = 0; w.legSpin = 0;
+    w.dragging = true; w.falling = false; w.vx = 0; w.sway = 0; w.swayV = 0; w.legSway = 0; w.legSwayV = 0;
+    w.squash = 0; w.squashV = 0; w.landed = false; w.lift = 0; w.liftV = 0;
     if (!dragLoop) dragLoop = requestAnimationFrame(physics);
   }
   function physics(now) {
     dragLoop = null;
     var any = false;
     walkers.forEach(function (w) {
-      if (!w.dragging && !w.falling) { return; }
+      if (!w.dragging && !w.falling) return;
       any = true;
-      var dt = Math.min(0.05, ((now - (w.lastT || now)) / 1000) || 0.016); w.lastT = now;
+      var dt = Math.min(0.05, Math.max(0.001, (now - (w.lastT || now)) / 1000));
+      w.lastT = now;
+      var f = Math.min(3, dt * 60);
       if (w.dragging) {
-        // Held: lift toward the cursor, sway with horizontal velocity, legs trail
-        w.lift += (-18 - w.lift) * 0.25;
-        w.swayV += (-w.vx * 0.012 - w.sway * 0.18) * 1.0;
-        w.swayV *= 0.82; w.sway += w.swayV;
-        w.legDangle += (Math.abs(w.vx) * 0.6 - w.legDangle) * 0.15;
-        w.legSpin = Math.sin(now / 160) * (4 + w.legDangle);
-        w.squash += (0 - w.squash) * 0.3;
-      } else if (w.falling) {
-        // Released: gravity pulls back to ground, then a squash-and-stretch landing
-        w.liftV += 1.6; w.lift += w.liftV;
+        // Cursor speed decays while the pointer rests, so the sway settles on its own
+        w.vx *= Math.pow(0.86, f);
+        var target = Math.max(-38, Math.min(38, -w.vx * 1.6));
+        // Pendulum: spring toward the drag target with damping, so it overshoots and dangles
+        w.swayV += ((target - w.sway) * SWAY_K - w.swayV * SWAY_C) * f;
+        w.sway += w.swayV * f;
+        w.sway = Math.max(-42, Math.min(42, w.sway));
+        // Legs lag behind the body and kick with it
+        var legTarget = Math.max(-30, Math.min(30, -w.sway * 0.9));
+        w.legSwayV += ((legTarget - w.legSway) * 0.06 - w.legSwayV * 0.14) * f;
+        w.legSway += w.legSwayV * f;
+        w.lift += (-20 - w.lift) * 0.22 * f;
+        w.squash *= Math.pow(0.8, f);
+      } else {
+        // Released: gravity pulls the figure to the ground while the sway swings out and settles
+        w.liftV += 1.5 * f; w.lift += w.liftV * f;
         if (w.lift >= 0) {
           w.lift = 0; w.liftV = 0;
-          if (!w.landed) { w.landed = true; w.squashV = -0.13; }
+          if (!w.landed) { w.landed = true; w.squashV = -0.14; }
         }
-        w.squashV += (-w.squash) * 0.35; w.squashV *= 0.72; w.squash += w.squashV;
-        w.sway += (0 - w.sway) * 0.2; w.swayV = 0;
-        w.legSpin += (0 - w.legSpin) * 0.2;
-        if (w.landed && Math.abs(w.squash) < 0.003 && Math.abs(w.squashV) < 0.003 && w.lift === 0) {
-          w.falling = false; w.landed = false; w.squash = 0; w.sway = 0; w.legSpin = 0;
+        w.squashV += (-w.squash * 0.35 - w.squashV * 0.3) * f; w.squash += w.squashV * f;
+        w.swayV += ((0 - w.sway) * SWAY_K - w.swayV * SWAY_C) * f;
+        w.sway += w.swayV * f;
+        w.legSwayV += ((0 - w.legSway) * 0.06 - w.legSwayV * 0.14) * f;
+        w.legSway += w.legSwayV * f;
+        if (w.landed && Math.abs(w.squash) < 0.003 && Math.abs(w.squashV) < 0.003 && Math.abs(w.sway) < 0.3 && Math.abs(w.swayV) < 0.3 && w.lift === 0) {
+          w.falling = false; w.landed = false; w.squash = 0; w.sway = 0; w.swayV = 0; w.legSway = 0; w.legSwayV = 0;
           resumeWalker(w);
+          return;
         }
       }
-      if (w.dragging || w.falling) { drawDrag(w); }
+      drawDrag(w);
     });
-    if (any) { dragLoop = requestAnimationFrame(physics); }
+    if (any) dragLoop = requestAnimationFrame(physics);
   }
-  // Draw the picked-up figure with its sway, lift, squash, and dangling legs.
+  // Draw the picked-up figure: the whole body rotates like a pendulum from above the head,
+  // the legs trail and the arms flail with the sway.
   function drawDrag(w) {
     var sq = w.squash || 0, sx = 1 + sq, sy = 1 - sq * 1.4;
-    var rot = (w.sway || 0) * 0.9;
-    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + (w.y + (w.lift || 0)).toFixed(1) + ') rotate(' + rot.toFixed(2) + ' 0 -46) scale(' + ((w.dragFace || w.dir) * w.s * sx).toFixed(3) + ' ' + (w.s * sy).toFixed(3) + ')');
+    var s = w.s, fs = (w.dragFace || w.dir) * s * sx;
+    var pivotY = -100 * s;
+    var rot = w.sway || 0;
+    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + (w.y + (w.lift || 0)).toFixed(1) + ') rotate(' + rot.toFixed(2) + ' 0 ' + pivotY.toFixed(1) + ') scale(' + fs.toFixed(3) + ' ' + (s * sy).toFixed(3) + ')');
     if (w.legF && w.legB) {
-      var d = w.legSpin || 0;
-      w.legF.setAttribute('transform', 'translate(3 -46) rotate(' + (6 + d).toFixed(1) + ')');
-      w.legB.setAttribute('transform', 'translate(-3 -46) rotate(' + (-6 - d).toFixed(1) + ')');
+      var lg = w.legSway || 0;
+      w.legF.setAttribute('transform', 'translate(3 -46) rotate(' + (6 + lg).toFixed(2) + ')');
+      w.legB.setAttribute('transform', 'translate(-3 -46) rotate(' + (-6 - lg * 0.6).toFixed(2) + ')');
+    }
+    if (w.armF && w.armB) {
+      var ar = (w.sway || 0) * 1.4;
+      w.armF.setAttribute('transform', 'translate(2 -76) rotate(' + (ar + 8).toFixed(2) + ')');
+      w.armB.setAttribute('transform', 'translate(-2 -76) rotate(' + (ar * 0.6 - 8).toFixed(2) + ')');
     }
   }
 
@@ -1209,7 +1232,8 @@
     var dt = Math.min(64, now - last) / 16.67;
     last = now;
     walkers.forEach(function (w) {
-      if (!w.paused && !w.dragging && !w.falling) { w.x += w.dir * w.speed * dt; w.phase += w.stride * dt; }
+      if (w.dragging || w.falling) { return; }
+      if (!w.paused) { w.x += w.dir * w.speed * dt; w.phase += w.stride * dt; }
       if (w.x > 1700) w.x = -100;
       if (w.x < -100) w.x = 1700;
       place(w);
@@ -1361,7 +1385,7 @@
   function hidePopover() { popover.hidden = true; }
   function setFace(w, f) { w.face = f; place(w); }
   function pauseWalker(w) { w.paused = true; w.phase = Math.round(w.phase / Math.PI) * Math.PI; pose(w); place(w); }
-  function resumeWalker(w) { w.paused = false; w.face = null; w.dragging = false; place(w); }
+  function resumeWalker(w) { w.paused = false; w.face = null; w.dragging = false; place(w); pose(w); }
   function openPopover(w, cx, cy) {
     activeW = w;
     popover.querySelector('[data-act="talk"]').textContent = t('talk');
@@ -1439,6 +1463,7 @@
   previewCard.className = 'preview-card'; previewCard.hidden = true; previewCard.setAttribute('role', 'dialog'); previewCard.setAttribute('aria-modal', 'true');
   document.body.appendChild(previewCard);
   var previewAngle = 0, previewSpinning = false;
+  var previewZoom = 1, zoomAnim = null;
   function previewSVG(w) {
     var pal = Object.assign({}, w.palBase || w.pal);
     var c = w.wardrobe || {};
@@ -1449,16 +1474,42 @@
     if (pn) pal.pants = pn.pants;
     if (sh2) { pal.boot = sh2.boot; pal.sole = sh2.sole; }
     if (hd) { pal.hat = hd.hat === null ? 'transparent' : hd.hat; pal.hat2 = hd.hat2 === null ? 'transparent' : hd.hat2; pal.pom = hd.pom; }
-    // Figure drawn at 2.4x, centered on the stage, with a spin factor applied as a horizontal squash
-    var squash = Math.cos(previewAngle);
-    var sx = Math.abs(squash) < 0.05 ? 0.05 * (squash < 0 ? -1 : 1) : squash;
-    // Figure is about 137 units tall (y -110 to +27). At scale 1.1 it is about 151, so the box below holds it with margin.
-    var k = 1.1;
-    return '<svg viewBox="-40 -135 80 165" aria-hidden="true"><g transform="translate(0 0) scale(' + (sx * k).toFixed(3) + ' ' + k + ')">' + personSVG(w.type === 'gift' || w.type === 'dog' ? 'walk' : w.type, pal) + '</g></svg>';
+    // The figure spans y about -112 (hat top) to +3 (boot sole). The viewBox is centered on it and
+    // shrinks as zoom grows, so zoom never crops the head or feet at the default level.
+    var z = previewZoom, W = 80 / z, H = 170 / z, cy = -41;
+    var mirror = Math.cos(previewAngle) < 0 ? -1 : 1;
+    return '<svg viewBox="' + (-W / 2).toFixed(2) + ' ' + (cy - H / 2).toFixed(2) + ' ' + W.toFixed(2) + ' ' + H.toFixed(2) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      '<g transform="scale(' + mirror + ' 1)">' + personSVG('walk', pal) + '</g></svg>';
+  }
+  // Pose the preview parts exactly where the walker places them at rest: hips at -46, shoulders at -76.
+  function poseStatic(stage) {
+    var q = function (c) { return stage.querySelector('.' + c); };
+    if (q('legF')) q('legF').setAttribute('transform', 'translate(3 -46)');
+    if (q('legB')) q('legB').setAttribute('transform', 'translate(-3 -46)');
+    if (q('armF')) q('armF').setAttribute('transform', 'translate(2 -76)');
+    if (q('armB')) q('armB').setAttribute('transform', 'translate(-2 -76)');
   }
   function renderPreview(w) {
     var stage = previewCard.querySelector('.preview-stage');
-    if (stage) stage.innerHTML = previewSVG(w);
+    if (!stage) return;
+    stage.innerHTML = previewSVG(w);
+    poseStatic(stage);
+  }
+  function syncZoomUI() {
+    var r = previewCard.querySelector('#wardZoom'), v = previewCard.querySelector('#wardZoomVal');
+    if (r) r.value = previewZoom.toFixed(2);
+    if (v) v.textContent = previewZoom.toFixed(2) + '×';
+  }
+  function animateZoom(w, from, to, dur) {
+    if (zoomAnim) cancelAnimationFrame(zoomAnim);
+    var t0 = performance.now();
+    dur = reduceMotion ? 1 : dur;
+    (function f(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      previewZoom = from + (to - from) * e;
+      syncZoomUI(); renderPreview(w);
+      zoomAnim = k < 1 ? requestAnimationFrame(f) : null;
+    })(t0);
   }
   function openCustomize(w) {
     activeW = w; hidePopover(); talkBox.hidden = true;
@@ -1477,7 +1528,8 @@
         var sel = (w.wardrobe || {})[cat] === it.id;
         html += '<button type="button" data-item="' + it.id + '" aria-pressed="' + !!sel + '">' + it.name[lang] + '</button>';
       });
-      html += '</div><div class="ward-foot" style="display:flex;gap:8px;"><button type="button" class="preview-spin" id="wardSpin">360</button><button type="button" class="ward-save" id="wardSave">' + t('save') + '</button></div>';
+      html += '<div class="zoom-row"><span>Zoom</span><input type="range" id="wardZoom" min="0.6" max="2.4" step="0.05" value="' + previewZoom.toFixed(2) + '" aria-label="Zoom"><span id="wardZoomVal">' + previewZoom.toFixed(2) + '×</span></div>';
+      html += '<div class="ward-foot" style="display:flex;gap:8px;"><button type="button" class="preview-spin" id="wardSpin">360</button><button type="button" class="ward-save" id="wardSave">' + t('save') + '</button></div>';
       previewCard.innerHTML = html;
       previewCard.hidden = false;
       renderPreview(w);
@@ -1491,8 +1543,15 @@
       $('wardClose').addEventListener('click', closeCustomize);
       $('wardSave').addEventListener('click', function () { saveWardrobe(w); closeCustomize(); });
       $('wardSpin').addEventListener('click', function () { spinPreview(w); });
+      $('wardZoom').addEventListener('input', function () {
+        if (zoomAnim) { cancelAnimationFrame(zoomAnim); zoomAnim = null; }
+        previewZoom = parseFloat($('wardZoom').value); syncZoomUI(); renderPreview(w);
+      });
     }
+    var zoomTarget = previewZoom || 1;
+    previewZoom = 0.6;
     render();
+    animateZoom(w, 0.6, zoomTarget, 480);
   }
   function spinPreview(w) {
     if (previewSpinning) return;
@@ -1508,6 +1567,7 @@
   function closeCustomize() {
     previewCard.hidden = true;
     previewSpinning = false;
+    if (zoomAnim) { cancelAnimationFrame(zoomAnim); zoomAnim = null; }
     if (activeW) { var w = activeW; activeW = null; resumeWalker(w); }
   }
   // Bind the walker: tap opens the popover, drag moves it when enabled
