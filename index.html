@@ -224,6 +224,11 @@
       <rect x="7" y="0" width="1" height="6" fill="#4a2a20"/>
       <rect x="3" y="1" width="3" height="2" fill="#7a4531" opacity="0.5"/>
     </pattern>
+    <radialGradient id="softSnow" cx="0.5" cy="0.45" r="0.5">
+      <stop offset="0" stop-color="#f4f8fc" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#dfe9f5" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#c3d3e6" stop-opacity="0"/>
+    </radialGradient>
     <pattern id="needles" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 L2 0 M2 4 L4 0" stroke="#000" stroke-opacity="0.28" stroke-width="0.7" fill="none"/></pattern>
     <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
       <feGaussianBlur stdDeviation="3" result="b"/>
@@ -726,29 +731,26 @@
     return out;
   }
   var rs = rng(303), roadSnow = '';
-  for (var pl = 0; pl < 12; pl++) {
-    var py = 748 + pl * 12 + rs() * 4;
-    var pd = 'M-10 ' + py.toFixed(1) + ' Q400 ' + (py + (rs() * 4 - 2)).toFixed(1) + ' 800 ' + py.toFixed(1) + ' T1610 ' + (py + (rs() * 3 - 1.5)).toFixed(1);
-    roadSnow += '<path d="' + pd + '" stroke="#0a1222" stroke-width="1.6" fill="none" opacity="0.28" transform="translate(0 1.4)"/>';
-    roadSnow += '<path d="' + pd + '" stroke="#dbe6f3" stroke-width="1.2" fill="none" opacity="0.32"/>';
+  // Soft fallen snow: pillowy mounds and curved drifts with blurred, gradient-only edges (no lines)
+  function mound(cx, cy, rx, ry, op) {
+    return '<ellipse cx="' + cx.toFixed(0) + '" cy="' + cy.toFixed(0) + '" rx="' + rx.toFixed(0) + '" ry="' + ry.toFixed(1) + '" fill="url(#softSnow)" opacity="' + op.toFixed(2) + '"/>';
   }
-  [[772, 0.7], [838, 0.9]].forEach(function (lane) {
-    [-7, 7].forEach(function (off) {
-      var tx = -20;
-      while (tx < 1620) {
-        var seg = 120 + rs() * 260, gap = 20 + rs() * 90;
-        roadSnow += '<rect x="' + tx.toFixed(0) + '" y="' + (lane[0] + off - 1.2).toFixed(1) + '" width="' + seg.toFixed(0) + '" height="2.4" rx="1" fill="#0a1222" opacity="' + (0.22 + rs() * 0.12).toFixed(2) + '"/>';
-        tx += seg + gap;
-      }
-    });
-  });
-  for (var sp = 0; sp < 14; sp++) {
-    var spx = rs() * 1600, spy = 746 + rs() * 150, spr = 10 + rs() * 22;
-    roadSnow += '<ellipse cx="' + spx.toFixed(0) + '" cy="' + spy.toFixed(0) + '" rx="' + spr.toFixed(0) + '" ry="' + (spr * 0.22).toFixed(1) + '" fill="#6f819c" opacity="0.32"/>';
-    roadSnow += '<ellipse cx="' + spx.toFixed(0) + '" cy="' + (spy - 1).toFixed(0) + '" rx="' + (spr * 0.8).toFixed(0) + '" ry="' + (spr * 0.14).toFixed(1) + '" fill="#c9d8ea" opacity="0.18"/>';
+  // Soft curb-side drifts along the sidewalk edge
+  for (var cd = 0; cd < 16; cd++) {
+    var cdx = -40 + cd * 102 + rs() * 60;
+    roadSnow += mound(cdx, 744 + rs() * 4, 70 + rs() * 60, 9 + rs() * 6, 0.55 + rs() * 0.25);
   }
-  for (var pw = 0; pw < 150; pw++) {
-    roadSnow += '<ellipse cx="' + (rs() * 1600).toFixed(0) + '" cy="' + (742 + rs() * 158).toFixed(0) + '" rx="' + (3 + rs() * 9).toFixed(1) + '" ry="' + (0.8 + rs() * 1.2).toFixed(1) + '" fill="#e4ecf6" opacity="' + (0.08 + rs() * 0.16).toFixed(2) + '"/>';
+  // Broad, low road-surface drifts in both lanes
+  for (var rdv = 0; rdv < 18; rdv++) {
+    roadSnow += mound(rs() * 1700 - 50, 764 + rs() * 110, 90 + rs() * 130, 8 + rs() * 12, 0.35 + rs() * 0.25);
+  }
+  // Puffy foreground snowbanks
+  for (var fg = 0; fg < 9; fg++) {
+    roadSnow += mound(rs() * 1700 - 50, 846 + rs() * 50, 120 + rs() * 150, 12 + rs() * 12, 0.4 + rs() * 0.2);
+  }
+  // Fine soft powder specks, blurred so they read as texture
+  for (var pw = 0; pw < 110; pw++) {
+    roadSnow += '<circle cx="' + (rs() * 1600).toFixed(0) + '" cy="' + (744 + rs() * 156).toFixed(0) + '" r="' + (1.2 + rs() * 2.6).toFixed(1) + '" fill="#f2f7fc" opacity="' + (0.12 + rs() * 0.18).toFixed(2) + '" filter="url(#soft)"/>';
   }
   $('roadSnow').innerHTML = roadSnow;
 
