@@ -429,12 +429,24 @@
     }
   } catch (e) {}
   var walkOn = false, snowOn = false;
-  // Drag physics: a pendulum sway driven by cursor velocity, with a dangling lag. On release it swings back, then gravity and a landing squash.
+  // Drag physics. While held, the figure follows the pointer with a pendulum sway driven by cursor speed.
+  // On release it keeps its throw velocity, falls under gravity, lands exactly on its lane Y,
+  // squashes once, then settles upright and walks forward again.
   var dragLoop = null;
-  var SWAY_K = 0.085, SWAY_C = 0.13;
+  var GRAVITY = 0.9, MAX_FALL = 26, SWAY_K = 0.085, SWAY_C = 0.13;
+  var MAX_THROW = 18, DROP_TIMEOUT = 4000;
   function startDrag(w) {
-    w.dragging = true; w.falling = false; w.vx = 0; w.sway = 0; w.swayV = 0; w.legSway = 0; w.legSwayV = 0;
-    w.squash = 0; w.squashV = 0; w.landed = false; w.lift = 0; w.liftV = 0;
+    w.dragging = true; w.falling = false; w.vx = 0; w.vy = 0; w.sway = 0; w.swayV = 0; w.legSway = 0; w.legSwayV = 0;
+    w.squash = 0; w.squashV = 0; w.lift = 0; w.landed = false; w.dropT = 0;
+    if (!dragLoop) dragLoop = requestAnimationFrame(physics);
+  }
+  // Begin the fall from the current position, carrying the pointer's throw velocity (clamped).
+  function beginDrop(w) {
+    w.dragging = false; w.falling = true; w.landed = false; w.dropT = 0;
+    w.vx = Math.max(-MAX_THROW, Math.min(MAX_THROW, w.vx || 0));
+    w.vy = Math.max(-MAX_THROW, Math.min(MAX_THROW, w.vy || 0));
+    w.squash = 0; w.squashV = 0; w.dragFace = null; w.paused = false;
+    if (!w.dir) w.dir = 1;
     if (!dragLoop) dragLoop = requestAnimationFrame(physics);
   }
   function physics(now) {
@@ -450,30 +462,46 @@
         // Cursor speed decays while the pointer rests, so the sway settles on its own
         w.vx *= Math.pow(0.86, f);
         var target = Math.max(-38, Math.min(38, -w.vx * 1.6));
-        // Pendulum: spring toward the drag target with damping, so it overshoots and dangles
         w.swayV += ((target - w.sway) * SWAY_K - w.swayV * SWAY_C) * f;
         w.sway += w.swayV * f;
         w.sway = Math.max(-42, Math.min(42, w.sway));
-        // Legs lag behind the body and kick with it
         var legTarget = Math.max(-30, Math.min(30, -w.sway * 0.9));
         w.legSwayV += ((legTarget - w.legSway) * 0.06 - w.legSwayV * 0.14) * f;
         w.legSway += w.legSwayV * f;
         w.lift += (-20 - w.lift) * 0.22 * f;
         w.squash *= Math.pow(0.8, f);
-      } else {
-        // Released: gravity pulls the figure to the ground while the sway swings out and settles
-        w.liftV += 1.5 * f; w.lift += w.liftV * f;
-        if (w.lift >= 0) {
-          w.lift = 0; w.liftV = 0;
-          if (!w.landed) { w.landed = true; w.squashV = -0.14; }
+        drawDrag(w);
+        return;
+      }
+      // Falling: gravity accelerates the figure down toward its lane. Horizontal throw velocity bleeds off.
+      w.dropT += dt * 1000;
+      w.vy = Math.min(MAX_FALL, w.vy + GRAVITY * f);
+      w.y += w.vy * f;
+      w.x += w.vx * f;
+      w.vx *= Math.pow(0.9, f);
+      // Land exactly on the lane, never below it; no mid-air freeze, no floor pass-through.
+      if (w.y >= w.laneY) {
+        w.y = w.laneY;
+        if (!w.landed) {
+          w.landed = true;
+          w.vy = 0;
+          w.squashV = -0.12;
         }
+      }
+      if (w.landed) {
         w.squashV += (-w.squash * 0.35 - w.squashV * 0.3) * f; w.squash += w.squashV * f;
+        // Sway and leg swing settle to upright
         w.swayV += ((0 - w.sway) * SWAY_K - w.swayV * SWAY_C) * f;
         w.sway += w.swayV * f;
         w.legSwayV += ((0 - w.legSway) * 0.06 - w.legSwayV * 0.14) * f;
         w.legSway += w.legSwayV * f;
-        if (w.landed && Math.abs(w.squash) < 0.003 && Math.abs(w.squashV) < 0.003 && Math.abs(w.sway) < 0.3 && Math.abs(w.swayV) < 0.3 && w.lift === 0) {
-          w.falling = false; w.landed = false; w.squash = 0; w.sway = 0; w.swayV = 0; w.legSway = 0; w.legSwayV = 0;
+        var settled = Math.abs(w.squash) < 0.003 && Math.abs(w.squashV) < 0.003 &&
+          Math.abs(w.sway) < 0.3 && Math.abs(w.swayV) < 0.3 && Math.abs(w.legSway) < 0.3;
+        // Hard cap: settle after the timeout so a stuck swing can't loop forever
+        if (settled || w.dropT > DROP_TIMEOUT) {
+          w.falling = false; w.landed = false; w.squash = 0; w.squashV = 0;
+          w.sway = 0; w.swayV = 0; w.legSway = 0; w.legSwayV = 0; w.vx = 0; w.vy = 0;
+          w.y = w.laneY; w.dragFace = null;
           resumeWalker(w);
           return;
         }
@@ -481,25 +509,6 @@
       drawDrag(w);
     });
     if (any) dragLoop = requestAnimationFrame(physics);
-  }
-  // Draw the picked-up figure: the whole body rotates like a pendulum from above the head,
-  // the legs trail and the arms flail with the sway.
-  function drawDrag(w) {
-    var sq = w.squash || 0, sx = 1 + sq, sy = 1 - sq * 1.4;
-    var s = w.s, fs = (w.dragFace || w.dir) * s * sx;
-    var pivotY = -100 * s;
-    var rot = w.sway || 0;
-    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + (w.y + (w.lift || 0)).toFixed(1) + ') rotate(' + rot.toFixed(2) + ' 0 ' + pivotY.toFixed(1) + ') scale(' + fs.toFixed(3) + ' ' + (s * sy).toFixed(3) + ')');
-    if (w.legF && w.legB) {
-      var lg = w.legSway || 0;
-      w.legF.setAttribute('transform', 'translate(3 -46) rotate(' + (6 + lg).toFixed(2) + ')');
-      w.legB.setAttribute('transform', 'translate(-3 -46) rotate(' + (-6 - lg * 0.6).toFixed(2) + ')');
-    }
-    if (w.armF && w.armB) {
-      var ar = (w.sway || 0) * 1.4;
-      w.armF.setAttribute('transform', 'translate(2 -76) rotate(' + (ar + 8).toFixed(2) + ')');
-      w.armB.setAttribute('transform', 'translate(-2 -76) rotate(' + (ar * 0.6 - 8).toFixed(2) + ')');
-    }
   }
 
   // ---------- Translations ----------
@@ -1186,6 +1195,7 @@
         dLF: el.querySelector('.dLF'), dLB: el.querySelector('.dLB'),
         x: rw() * 1600,
         y: lane.y + (rw() * 4 - 2),
+        laneY: lane.y,
         s: lane.s,
         dir: rw() < 0.5 ? 1 : -1,
         speed: 0.3 + rw() * 0.45,
@@ -1385,7 +1395,7 @@
   function hidePopover() { popover.hidden = true; }
   function setFace(w, f) { w.face = f; place(w); }
   function pauseWalker(w) { w.paused = true; w.phase = Math.round(w.phase / Math.PI) * Math.PI; pose(w); place(w); }
-  function resumeWalker(w) { w.paused = false; w.face = null; w.dragging = false; place(w); pose(w); }
+  function resumeWalker(w) { w.paused = false; w.face = null; w.dragging = false; w.falling = false; if (w.laneY != null) w.y = w.laneY; place(w); pose(w); }
   function openPopover(w, cx, cy) {
     activeW = w;
     popover.querySelector('[data-act="talk"]').textContent = t('talk');
@@ -1595,6 +1605,7 @@
       var vb = svg.viewBox.baseVal, scale = Math.max(vb.width / r.width, vb.height / r.height);
       var nx = down.wx + dx * scale, ny = Math.max(700, Math.min(900, down.wy + dy * scale));
       w.vx = nx - w.x; w.vy = ny - w.y;
+      w.throwVx = w.vx; w.throwVy = w.vy;
       if (Math.abs(w.vx) > 0.5) { w.dragFace = w.vx > 0 ? 1 : -1; }
       w.x = nx; w.y = ny;
       w.dragHeightY = ny;
@@ -1604,12 +1615,9 @@
       var moved = down.moved; down = null;
       w.dragging = false;
       if (moved) {
-        // Drop: gravity brings it back to its lane, then it resumes walking forward
-        w.falling = true; w.landed = false; w.liftV = 0; w.squash = 0; w.squashV = 0;
-        w.lift = Math.min(0, w.lift);
-        w.dragFace = null; w.paused = false;
-        w.dir = w.dir || 1;
-        if (!dragLoop) dragLoop = requestAnimationFrame(physics);
+        // Drop: carry the last pointer velocity, fall under gravity to the lane, then resume walking
+        w.vx = w.throwVx || 0; w.vy = 0;
+        beginDrop(w);
         return;
       }
       if (!settings.interact) return;
@@ -1618,7 +1626,7 @@
       openPopover(w, rr.left + rr.width / 2, rr.top);
     }
     hit.addEventListener('pointerup', end);
-    hit.addEventListener('pointercancel', function () { down = null; if (w.dragging) { w.dragging = false; w.falling = true; w.liftV = 0; if (!dragLoop) dragLoop = requestAnimationFrame(physics); } });
+    hit.addEventListener('pointercancel', function () { down = null; if (w.dragging) { w.vx = w.throwVx || 0; beginDrop(w); } });
   }
   walkers.forEach(function (w) { w.pal = PALS[walkers.indexOf(w) % PALS.length]; bindWalker(w); });
   popover.addEventListener('click', function (e) {
