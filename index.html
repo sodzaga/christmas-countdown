@@ -205,6 +205,11 @@
   .preview-stage { position: relative; height: 230px; border-radius: 14px; background: radial-gradient(ellipse at 50% 80%, rgba(245,215,142,0.22), rgba(10,18,34,0.9) 70%); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; }
   .preview-stage svg { width: 100%; height: 100%; max-width: 260px; overflow: visible; display: block; }
   .preview-spin { font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #e3e9f5; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .ward-drawer { position: fixed; z-index: 13; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(94vw, 520px); max-height: 46vh; overflow-y: auto; background: linear-gradient(180deg, #14213d, #0b1426); border: 1px solid rgba(245,215,142,0.45); border-radius: 16px; box-shadow: 0 18px 48px rgba(0,0,0,0.6); padding: 14px 16px 16px; color: #fff8e6; animation: wardUp 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .ward-drawer[hidden] { display: none; }
+  @keyframes wardUp { from { transform: translate(-50%, 24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+  .ward-drawer .preview-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .ward-drawer .preview-stage { display: none; }
   .zoom-row { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; color: #cfd6e6; font-size: 0.85rem; }
   .zoom-row input { flex: 1; accent-color: var(--gold); min-height: 44px; }
   .zoom-row span:last-child { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
@@ -1406,7 +1411,7 @@
     popover.style.top = Math.max(60, Math.min(window.innerHeight - ph - 8, cy - ph - 14)) + 'px';
   }
   function closeAll() {
-    hidePopover(); talkBox.hidden = true; wardPanel.hidden = true;
+    hidePopover(); talkBox.hidden = true; wardPanel.hidden = true; if (typeof wardDrawer !== 'undefined' && !wardDrawer.hidden) { closeCustomize(); }
     if (activeW && !activeW.dragging) resumeWalker(activeW);
     activeW = null;
   }
@@ -1521,6 +1526,44 @@
       zoomAnim = k < 1 ? requestAnimationFrame(f) : null;
     })(t0);
   }
+  // Scene camera: animate the main #scene viewBox so it zooms onto a walker, and back to the full street.
+  var FULL_VB = { x: 0, y: 0, w: 1600, h: 900 };
+  var camVB = { x: 0, y: 0, w: 1600, h: 900 }, camAnim = null;
+  function setCam(v) {
+    camVB = v;
+    var svg = document.getElementById('scene');
+    if (svg) svg.setAttribute('viewBox', v.x.toFixed(2) + ' ' + v.y.toFixed(2) + ' ' + v.w.toFixed(2) + ' ' + v.h.toFixed(2));
+  }
+  // Crop centered on the walker's head and torso. The scale is set by the walker's size so he fills the frame.
+  function focusBox(w) {
+    var zoom = 2.6; // 1600/2.6 is about 615 units wide: a close-up that keeps the walker and some street
+    var cw = FULL_VB.w / zoom, ch = FULL_VB.h / zoom;
+    var cx = w.x, cy = w.y - 60 * w.s; // center on mid-body, not the feet
+    var x = Math.max(0, Math.min(FULL_VB.w - cw, cx - cw / 2));
+    var y = Math.max(0, Math.min(FULL_VB.h - ch, cy - ch / 2));
+    return { x: x, y: y, w: cw, h: ch };
+  }
+  function animateCam(to, dur, done) {
+    if (camAnim) cancelAnimationFrame(camAnim);
+    var from = { x: camVB.x, y: camVB.y, w: camVB.w, h: camVB.h };
+    var t0 = performance.now();
+    dur = reduceMotion ? 1 : dur;
+    (function f(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; // easeInOutCubic
+      setCam({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e,
+               w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e });
+      if (k < 1) { camAnim = requestAnimationFrame(f); }
+      else { camAnim = null; if (done) done(); }
+    })(t0);
+  }
+
+  // Wardrobe drawer: a bottom panel with the figure's wardrobe controls. The figure itself is the street walker.
+  var wardDrawer = document.createElement('div');
+  wardDrawer.className = 'ward-drawer'; wardDrawer.hidden = true;
+  wardDrawer.setAttribute('role', 'dialog'); wardDrawer.setAttribute('aria-modal', 'false');
+  document.body.appendChild(wardDrawer);
+
   function openCustomize(w) {
     activeW = w; hidePopover(); talkBox.hidden = true;
     w.wardrobe = w.wardrobe || {};
@@ -1540,11 +1583,11 @@
       });
       html += '<div class="zoom-row"><span>Zoom</span><input type="range" id="wardZoom" min="0.6" max="2.4" step="0.05" value="' + previewZoom.toFixed(2) + '" aria-label="Zoom"><span id="wardZoomVal">' + previewZoom.toFixed(2) + '×</span></div>';
       html += '<div class="ward-foot" style="display:flex;gap:8px;"><button type="button" class="preview-spin" id="wardSpin">360</button><button type="button" class="ward-save" id="wardSave">' + t('save') + '</button></div>';
-      previewCard.innerHTML = html;
-      previewCard.hidden = false;
-      renderPreview(w);
-      previewCard.querySelectorAll('[data-cat]').forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); render(); }); });
-      previewCard.querySelectorAll('[data-item]').forEach(function (b) {
+      wardDrawer.innerHTML = html;
+      wardDrawer.hidden = false;
+      previewCard.hidden = true;
+      wardDrawer.querySelectorAll('[data-cat]').forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); render(); }); });
+      wardDrawer.querySelectorAll('[data-item]').forEach(function (b) {
         b.addEventListener('click', function () {
           w.wardrobe[cat] = b.getAttribute('data-item');
           applyWardrobe(w); saveWardrobe(w); render();
@@ -1554,14 +1597,16 @@
       $('wardSave').addEventListener('click', function () { saveWardrobe(w); closeCustomize(); });
       $('wardSpin').addEventListener('click', function () { spinPreview(w); });
       $('wardZoom').addEventListener('input', function () {
-        if (zoomAnim) { cancelAnimationFrame(zoomAnim); zoomAnim = null; }
-        previewZoom = parseFloat($('wardZoom').value); syncZoomUI(); renderPreview(w);
+        var z = parseFloat($('wardZoom').value);
+        var cw = FULL_VB.w / z, ch = FULL_VB.h / z, c = focusBox(w);
+        var cx = w.x - cw / 2, cy = w.y - 60 * w.s - ch / 2;
+        setCam({ x: Math.max(0, Math.min(FULL_VB.w - cw, cx)), y: Math.max(0, Math.min(FULL_VB.h - ch, cy)), w: cw, h: ch });
       });
     }
-    var zoomTarget = previewZoom || 1;
-    previewZoom = 0.6;
+    w.paused = true; pauseWalker(w);
+    var target = focusBox(w);
+    animateCam(target, 650, function () {});
     render();
-    animateZoom(w, 0.6, zoomTarget, 480);
   }
   function spinPreview(w) {
     if (previewSpinning) return;
@@ -1575,10 +1620,11 @@
     })();
   }
   function closeCustomize() {
-    previewCard.hidden = true;
+    wardDrawer.hidden = true; previewCard.hidden = true;
     previewSpinning = false;
     if (zoomAnim) { cancelAnimationFrame(zoomAnim); zoomAnim = null; }
-    if (activeW) { var w = activeW; activeW = null; resumeWalker(w); }
+    var w = activeW; activeW = null;
+    animateCam(FULL_VB, 650, function () { if (w) { resumeWalker(w); } });
   }
   // Bind the walker: tap opens the popover, drag moves it when enabled
   function bindWalker(w) {
