@@ -176,7 +176,7 @@
   /* Stage 2: pedestrian popover, talk, wardrobe */
   .ped-pop { position: fixed; z-index: 12; display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: rgba(6,10,20,0.92); border: 1px solid rgba(245,215,142,0.45); box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: setPop .2s cubic-bezier(.2,.9,.3,1.15) both; }
   .ped-pop[hidden] { display: none; }
-  .ped-pop button { font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--gold); color: #1a1408; font-weight: 700; cursor: pointer; }
+  .ped-pop button { font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--gold); color: #1a1408; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; }
   .ped-pop button[data-act="customize"] { background: var(--green); }
   .talk-box, .ward-panel { position: fixed; z-index: 12; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(92vw, 380px); background: linear-gradient(180deg, #14213d, #0b1426); border: 1px solid rgba(245,215,142,0.4); border-radius: 18px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.55); animation: setPop .26s cubic-bezier(.2,.9,.3,1.15) both; }
   .talk-box[hidden], .ward-panel[hidden] { display: none; }
@@ -198,8 +198,14 @@
   .ward-save { width: 100%; min-height: 48px; }
   .talk-box { max-height: 60vh; overflow-y: auto; }
   .ped-pop { max-width: calc(100vw - 16px); }
-  .ped-pop button { flex: 1 1 0; min-width: 0; touch-action: manipulation; }
+  .ped-pop button { flex: 1 1 0; min-width: 0; touch-action: manipulation; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; white-space: nowrap; }
   @media (max-width: 560px) { .talk-box, .ward-panel { bottom: 8px; width: calc(100vw - 16px); padding: 14px; } .ward-items button { flex: 1 1 100%; } }
+  .preview-card { position: fixed; z-index: 13; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 420px); max-height: 88vh; overflow-y: auto; background: linear-gradient(180deg, #14213d, #0b1426); border: 1px solid rgba(245,215,142,0.45); border-radius: 20px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); animation: setPop .28s cubic-bezier(.2,.9,.3,1.15) both; }
+  .preview-card[hidden] { display: none; }
+  .preview-stage { position: relative; height: 230px; border-radius: 14px; background: radial-gradient(ellipse at 50% 80%, rgba(245,215,142,0.22), rgba(10,18,34,0.9) 70%); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; }
+  .preview-stage svg { width: 200px; height: 220px; overflow: visible; }
+  .preview-spin { font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #e3e9f5; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .preview-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--gold); font-weight: 600; }
   @media (hover: none) { .ped-pop button:active, .ward-items button:active, .ward-tabs button:active, .talk-next:active, .ward-save:active { transform: scale(0.97); } }
 </style>
 </head>
@@ -420,6 +426,58 @@
     }
   } catch (e) {}
   var walkOn = false, snowOn = false;
+  // Drag physics: a dangling pick-up sway, then gravity and a squash landing.
+  var dragLoop = null;
+  function startDrag(w) {
+    w.dragging = true; w.vx = 0; w.vy = 0; w.sway = 0; w.swayV = 0; w.squash = 0; w.squashV = 0; w.landed = false;
+    w.lift = 0; w.liftV = 0; w.legDangle = 0; w.legSpin = 0;
+    if (!dragLoop) dragLoop = requestAnimationFrame(physics);
+  }
+  function physics(now) {
+    dragLoop = null;
+    var any = false;
+    walkers.forEach(function (w) {
+      if (!w.dragging && !w.falling) { return; }
+      any = true;
+      var dt = Math.min(0.05, ((now - (w.lastT || now)) / 1000) || 0.016); w.lastT = now;
+      if (w.dragging) {
+        // Held: lift toward the cursor, sway with horizontal velocity, legs trail
+        w.lift += (-18 - w.lift) * 0.25;
+        w.swayV += (-w.vx * 0.012 - w.sway * 0.18) * 1.0;
+        w.swayV *= 0.82; w.sway += w.swayV;
+        w.legDangle += (Math.abs(w.vx) * 0.6 - w.legDangle) * 0.15;
+        w.legSpin = Math.sin(now / 160) * (4 + w.legDangle);
+        w.squash += (0 - w.squash) * 0.3;
+      } else if (w.falling) {
+        // Released: gravity pulls back to ground, then a squash-and-stretch landing
+        w.liftV += 1.6; w.lift += w.liftV;
+        if (w.lift >= 0) {
+          w.lift = 0; w.liftV = 0;
+          if (!w.landed) { w.landed = true; w.squashV = -0.13; }
+        }
+        w.squashV += (-w.squash) * 0.35; w.squashV *= 0.72; w.squash += w.squashV;
+        w.sway += (0 - w.sway) * 0.2; w.swayV = 0;
+        w.legSpin += (0 - w.legSpin) * 0.2;
+        if (w.landed && Math.abs(w.squash) < 0.003 && Math.abs(w.squashV) < 0.003 && w.lift === 0) {
+          w.falling = false; w.landed = false; w.squash = 0; w.sway = 0; w.legSpin = 0;
+          resumeWalker(w);
+        }
+      }
+      if (w.dragging || w.falling) { drawDrag(w); }
+    });
+    if (any) { dragLoop = requestAnimationFrame(physics); }
+  }
+  // Draw the picked-up figure with its sway, lift, squash, and dangling legs.
+  function drawDrag(w) {
+    var sq = w.squash || 0, sx = 1 + sq, sy = 1 - sq * 1.4;
+    var rot = (w.sway || 0) * 0.9;
+    w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + (w.y + (w.lift || 0)).toFixed(1) + ') rotate(' + rot.toFixed(2) + ' 0 -46) scale(' + ((w.dragFace || w.dir) * w.s * sx).toFixed(3) + ' ' + (w.s * sy).toFixed(3) + ')');
+    if (w.legF && w.legB) {
+      var d = w.legSpin || 0;
+      w.legF.setAttribute('transform', 'translate(3 -46) rotate(' + (6 + d).toFixed(1) + ')');
+      w.legB.setAttribute('transform', 'translate(-3 -46) rotate(' + (-6 - d).toFixed(1) + ')');
+    }
+  }
 
   // ---------- Translations ----------
   var T = {
@@ -1117,6 +1175,7 @@
 
   function place(w) {
     var face = w.face != null ? w.face : w.dir;
+    if (w.dragging) { face = w.dragFace || face; }
     w.el.setAttribute('transform', 'translate(' + w.x.toFixed(1) + ' ' + w.y.toFixed(1) + ') scale(' + (face * w.s).toFixed(3) + ' ' + w.s.toFixed(3) + ')');
   }
   function pose(w) {
@@ -1150,7 +1209,7 @@
     var dt = Math.min(64, now - last) / 16.67;
     last = now;
     walkers.forEach(function (w) {
-      if (!w.paused && !w.dragging) { w.x += w.dir * w.speed * dt; w.phase += w.stride * dt; }
+      if (!w.paused && !w.dragging && !w.falling) { w.x += w.dir * w.speed * dt; w.phase += w.stride * dt; }
       if (w.x > 1700) w.x = -100;
       if (w.x < -100) w.x = 1700;
       place(w);
@@ -1301,8 +1360,8 @@
   var activeW = null, talkIdx = 0;
   function hidePopover() { popover.hidden = true; }
   function setFace(w, f) { w.face = f; place(w); }
-  function pauseWalker(w) { w.paused = true; w.phase = Math.round(w.phase / Math.PI) * Math.PI; pose(w); setFace(w, 1); }
-  function resumeWalker(w) { w.paused = false; w.face = null; place(w); }
+  function pauseWalker(w) { w.paused = true; w.phase = Math.round(w.phase / Math.PI) * Math.PI; pose(w); place(w); }
+  function resumeWalker(w) { w.paused = false; w.face = null; w.dragging = false; place(w); }
   function openPopover(w, cx, cy) {
     activeW = w;
     popover.querySelector('[data-act="talk"]').textContent = t('talk');
@@ -1375,13 +1434,40 @@
     try { localStorage.setItem(WARD_KEY, JSON.stringify(wardrobeSaved)); } catch (e) {}
   }
   function wardItems(cat) { return WARD[cat] || []; }
+  // Customize: a centered preview card. The scene and its viewBox are never zoomed or changed.
+  var previewCard = document.createElement('div');
+  previewCard.className = 'preview-card'; previewCard.hidden = true; previewCard.setAttribute('role', 'dialog'); previewCard.setAttribute('aria-modal', 'true');
+  document.body.appendChild(previewCard);
+  var previewAngle = 0, previewSpinning = false;
+  function previewSVG(w) {
+    var pal = Object.assign({}, w.palBase || w.pal);
+    var c = w.wardrobe || {};
+    var j = wardById('jacket', c.jacket), sh = wardById('shirt', c.shirt), pn = wardById('pants', c.pants),
+        sh2 = wardById('shoes', c.shoes), hd = wardById('hat', c.hat);
+    if (j) pal.coat = j.coat;
+    if (sh) pal.shirt = sh.shirt;
+    if (pn) pal.pants = pn.pants;
+    if (sh2) { pal.boot = sh2.boot; pal.sole = sh2.sole; }
+    if (hd) { pal.hat = hd.hat === null ? 'transparent' : hd.hat; pal.hat2 = hd.hat2 === null ? 'transparent' : hd.hat2; pal.pom = hd.pom; }
+    // Figure drawn at 2.4x, centered on the stage, with a spin factor applied as a horizontal squash
+    var squash = Math.cos(previewAngle);
+    var sx = Math.abs(squash) < 0.05 ? 0.05 * (squash < 0 ? -1 : 1) : squash;
+    // Figure is about 137 units tall (y -110 to +27). At scale 1.1 it is about 151, so the box below holds it with margin.
+    var k = 1.1;
+    return '<svg viewBox="-40 -135 80 165" aria-hidden="true"><g transform="translate(0 0) scale(' + (sx * k).toFixed(3) + ' ' + k + ')">' + personSVG(w.type === 'gift' || w.type === 'dog' ? 'walk' : w.type, pal) + '</g></svg>';
+  }
+  function renderPreview(w) {
+    var stage = previewCard.querySelector('.preview-stage');
+    if (stage) stage.innerHTML = previewSVG(w);
+  }
   function openCustomize(w) {
     activeW = w; hidePopover(); talkBox.hidden = true;
     w.wardrobe = w.wardrobe || {};
-    var svgZoom = document.getElementById('scene');
     var cat = 'shirt';
+    previewAngle = 0;
     function render() {
-      var html = '<div class="ward-head"><span>' + t('wardrobe') + '</span><button type="button" class="x" id="wardClose" aria-label="Close">&times;</button></div>';
+      var html = '<div class="preview-head"><span>' + t('wardrobe') + '</span><button type="button" class="x" id="wardClose" aria-label="Close">&times;</button></div>';
+      html += '<div class="preview-stage"></div>';
       html += '<div class="ward-tabs">';
       ['shirt', 'pants', 'shoes', 'jacket', 'hat'].forEach(function (c) {
         html += '<button type="button" data-cat="' + c + '" aria-pressed="' + (c === cat) + '">' + c + '</button>';
@@ -1391,51 +1477,37 @@
         var sel = (w.wardrobe || {})[cat] === it.id;
         html += '<button type="button" data-item="' + it.id + '" aria-pressed="' + !!sel + '">' + it.name[lang] + '</button>';
       });
-      html += '</div><div class="ward-foot"><button type="button" class="ward-save" id="wardSave">' + t('save') + '</button></div>';
-      wardPanel.innerHTML = html;
-      wardPanel.hidden = false;
-      wardPanel.querySelectorAll('[data-cat]').forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); render(); }); });
-      wardPanel.querySelectorAll('[data-item]').forEach(function (b) {
+      html += '</div><div class="ward-foot" style="display:flex;gap:8px;"><button type="button" class="preview-spin" id="wardSpin">360</button><button type="button" class="ward-save" id="wardSave">' + t('save') + '</button></div>';
+      previewCard.innerHTML = html;
+      previewCard.hidden = false;
+      renderPreview(w);
+      previewCard.querySelectorAll('[data-cat]').forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); render(); }); });
+      previewCard.querySelectorAll('[data-item]').forEach(function (b) {
         b.addEventListener('click', function () {
           w.wardrobe[cat] = b.getAttribute('data-item');
           applyWardrobe(w); saveWardrobe(w); render();
         });
       });
-      $('wardClose') && $('wardClose').addEventListener('click', closeCustomize);
+      $('wardClose').addEventListener('click', closeCustomize);
       $('wardSave').addEventListener('click', function () { saveWardrobe(w); closeCustomize(); });
+      $('wardSpin').addEventListener('click', function () { spinPreview(w); });
     }
-    // Camera zoom: the scene viewBox is eased toward the walker, then restored on close
-    zoomTo(w);
-    setTimeout(function () { spin(w, render); }, reduceMotion ? 0 : 60);
+    render();
   }
-  var zoomState = null;
-  function zoomTo(w) {
-    var svg = document.getElementById('scene');
-    if (!svg) return;
-    var vb = svg.viewBox.baseVal;
-    var from = { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
-    var to = { x: Math.max(0, Math.min(1600 - 520, w.x - 260)), y: 420, w: 520, h: 290 };
-    zoomState = { from: from, to: to, svg: svg, t0: performance.now(), dur: reduceMotion ? 1 : 520 };
-    (function step(now) {
-      if (!zoomState) return;
-      var k = Math.min(1, (now - zoomState.t0) / zoomState.dur), e = 1 - Math.pow(1 - k, 3);
-      var f = zoomState.from, g = zoomState.to;
-      svg.setAttribute('viewBox', [f.x + (g.x - f.x) * e, f.y + (g.y - f.y) * e, f.w + (g.w - f.w) * e, f.h + (g.h - f.h) * e].map(function (v) { return v.toFixed(1); }).join(' '));
-      if (k < 1) requestAnimationFrame(step);
-    })(performance.now());
+  function spinPreview(w) {
+    if (previewSpinning) return;
+    previewSpinning = true;
+    var steps = reduceMotion ? 1 : 40, i = 0;
+    (function tick() {
+      previewAngle = (i / steps) * Math.PI * 2;
+      renderPreview(w);
+      i++;
+      if (i <= steps) { setTimeout(tick, 18); } else { previewAngle = 0; renderPreview(w); previewSpinning = false; }
+    })();
   }
   function closeCustomize() {
-    wardPanel.hidden = true;
-    if (zoomState) {
-      var f = zoomState.from, svg = zoomState.svg, t0 = performance.now(), dur = reduceMotion ? 1 : 480;
-      var to = zoomState.to; zoomState = null;
-      (function back(now) {
-        var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        svg.setAttribute('viewBox', [to.x + (f.x - to.x) * e, to.y + (f.y - to.y) * e, to.w + (f.w - to.w) * e, to.h + (f.h - to.h) * e].map(function (v) { return v.toFixed(1); }).join(' '));
-        if (k < 1) requestAnimationFrame(back);
-        else svg.setAttribute('viewBox', '0 0 1600 900');
-      })(performance.now());
-    }
+    previewCard.hidden = true;
+    previewSpinning = false;
     if (activeW) { var w = activeW; activeW = null; resumeWalker(w); }
   }
   // Bind the walker: tap opens the popover, drag moves it when enabled
@@ -1450,7 +1522,7 @@
       if (!settings.interact && !settings.drag) return;
       e.preventDefault();
       down = { x: e.clientX, y: e.clientY, moved: false, wx: w.x, wy: w.y };
-      if (settings.drag) { w.dragging = true; }
+      if (settings.drag) { startDrag(w); w.dragStartX = e.clientX; }
       if (settings.interact) { pauseWalker(w); }
       hit.setPointerCapture && hit.setPointerCapture(e.pointerId);
     });
@@ -1461,21 +1533,32 @@
       if (!down.moved) return;
       var svg = document.getElementById('scene'), r = svg.getBoundingClientRect();
       var vb = svg.viewBox.baseVal, scale = Math.max(vb.width / r.width, vb.height / r.height);
-      w.x = down.wx + dx * scale; w.y = Math.max(700, Math.min(900, down.wy + dy * scale));
-      place(w); pose(w);
+      var nx = down.wx + dx * scale, ny = Math.max(700, Math.min(900, down.wy + dy * scale));
+      w.vx = nx - w.x; w.vy = ny - w.y;
+      if (Math.abs(w.vx) > 0.5) { w.dragFace = w.vx > 0 ? 1 : -1; }
+      w.x = nx; w.y = ny;
+      w.dragHeightY = ny;
     });
     function end(e) {
       if (!down) return;
       var moved = down.moved; down = null;
       w.dragging = false;
-      if (moved) { w.paused = false; w.face = null; place(w); return; }
+      if (moved) {
+        // Drop: gravity brings it back to its lane, then it resumes walking forward
+        w.falling = true; w.landed = false; w.liftV = 0; w.squash = 0; w.squashV = 0;
+        w.lift = Math.min(0, w.lift);
+        w.dragFace = null; w.paused = false;
+        w.dir = w.dir || 1;
+        if (!dragLoop) dragLoop = requestAnimationFrame(physics);
+        return;
+      }
       if (!settings.interact) return;
       activeW = w;
       var rr = w.el.getBoundingClientRect();
       openPopover(w, rr.left + rr.width / 2, rr.top);
     }
     hit.addEventListener('pointerup', end);
-    hit.addEventListener('pointercancel', function () { down = null; w.dragging = false; });
+    hit.addEventListener('pointercancel', function () { down = null; if (w.dragging) { w.dragging = false; w.falling = true; w.liftV = 0; if (!dragLoop) dragLoop = requestAnimationFrame(physics); } });
   }
   walkers.forEach(function (w) { w.pal = PALS[walkers.indexOf(w) % PALS.length]; bindWalker(w); });
   popover.addEventListener('click', function (e) {
@@ -1487,7 +1570,7 @@
   document.addEventListener('pointerdown', function (e) {
     if (!popover.hidden && !popover.contains(e.target) && !(e.target.classList && e.target.classList.contains('hit'))) { closeAll(); }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !popover.hidden) closeAll(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !popover.hidden) closeAll(); if (e.key === 'Escape' && !previewCard.hidden) closeCustomize(); });
   // Settings hooks for the two new toggles
   $('setInteract').addEventListener('click', function () {
     settings.interact = !settings.interact; saveSettings(); syncSettingsUI();
