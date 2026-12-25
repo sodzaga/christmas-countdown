@@ -1,1 +1,1008 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Year 2027 Countdown</title>
+<style>
+  :root { --violet: #8b5cf6; --violet-2: #c4b5fd; --gold: #ffd76a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { color: #f5f3ff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; background: #1a1450; }
+  html[lang="ar"] body { font-family: "Noto Sans Arabic", Tahoma, "Segoe UI", system-ui, sans-serif; }
+  body.shake { animation: quake 0.7s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes quake { 0%,100% { transform: translate(0,0); } 15% { transform: translate(-7px,4px); } 30% { transform: translate(6px,-5px); } 45% { transform: translate(-5px,3px); } 60% { transform: translate(4px,-3px); } 80% { transform: translate(-2px,2px); } }
+
+  #world { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  #glow { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 35%, rgba(255,215,106,0.35), rgba(139,92,246,0.18) 45%, rgba(0,0,0,0) 70%); transition: opacity 0.6s ease; }
+  #glow.on { opacity: 1; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.45); } }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+
+  #top { position: fixed; top: 14px; left: 0; right: 0; z-index: 8; display: flex; justify-content: center; pointer-events: none; }
+  .langs { pointer-events: auto; display: inline-flex; gap: 3px; background: rgba(8,6,20,0.7); border: 1px solid rgba(196,181,253,0.35); border-radius: 999px; padding: 4px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .langs button { font: inherit; font-size: 0.78rem; letter-spacing: 0.08em; color: #d9d2f5; background: transparent; border: 0; border-radius: 999px; min-width: 42px; min-height: 34px; padding: 0 10px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--violet); color: #fff; font-weight: 700; }
+  .langs button:focus-visible { outline: 2px solid var(--violet-2); outline-offset: 2px; }
+
+  main { position: relative; z-index: 5; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 12vh 16px 0; text-align: center; pointer-events: none; }
+  .eyebrow { letter-spacing: 0.35em; text-transform: uppercase; font-size: 0.78rem; color: var(--violet-2); margin-bottom: 10px; text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
+  h1 { font-size: clamp(1.6rem, 4.2vw, 2.7rem); font-weight: 700; margin-bottom: 6px; text-shadow: 0 2px 14px rgba(0,0,0,0.9); }
+  .target { color: #e4dcff; font-size: 0.95rem; text-shadow: 0 1px 10px rgba(0,0,0,0.9); }
+  .reset { color: #cfc6f0; font-size: 0.82rem; margin: 4px 0 14px; text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
+  .custom { color: #ffe9a8; font-size: 1rem; margin: 0 0 14px; max-width: 90%; text-shadow: 0 1px 10px rgba(0,0,0,0.95); }
+  .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(680px, 100%); }
+  .unit { background: rgba(10,8,25,0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(196,181,253,0.35); border-radius: 16px; padding: 14px 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1); }
+  .num { font-size: clamp(2.2rem, 6vw, 4.4rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; background: linear-gradient(100deg, #6d28d9 0%, #a78bfa 18%, #ffffff 32%, #8b5cf6 48%, #ddd6fe 62%, #7c3aed 78%, #ffffff 90%, #6d28d9 100%); background-size: 300% 300%; animation: shimmer 6s ease-in-out infinite; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 0 12px rgba(139,92,246,0.45)) drop-shadow(0 2px 3px rgba(0,0,0,0.9)); }
+  @keyframes shimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+  .label { margin-top: 8px; text-transform: uppercase; letter-spacing: 0.22em; font-size: 0.66rem; color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,0.95); }
+  .hny { font-size: clamp(2rem, 7vw, 4.4rem); font-weight: 800; letter-spacing: 0.04em; background: linear-gradient(100deg, #7c3aed, #ffffff, #ffd76a, #ffffff, #7c3aed); background-size: 300% 300%; animation: shimmer 4s ease-in-out infinite; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 0 16px rgba(255,215,106,0.55)); }
+  .hidden { display: none !important; }
+  .fade { transition: opacity 1.2s ease; }
+  .fade-out { opacity: 0; }
+  footer { position: fixed; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 0.72rem; color: #cfc6f0; z-index: 5; text-shadow: 0 1px 6px rgba(0,0,0,0.9); pointer-events: none; }
+
+  #banner { position: fixed; left: 50%; top: 42%; z-index: 9; transform: translate(-50%, -50%) scale(0.4); opacity: 0; pointer-events: none; text-align: center; white-space: nowrap; font-weight: 900; font-size: clamp(2.2rem, 9vw, 7rem); letter-spacing: 0.04em; background: linear-gradient(100deg, #ffb703, #fff3b0, #ffd76a, #ffffff, #ffb703); background-size: 300% 300%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 22px rgba(255,215,106,0.9)) drop-shadow(0 0 40px rgba(139,92,246,0.7)); transition: transform 0.7s cubic-bezier(.2,1.4,.3,1), opacity 0.5s ease; }
+  #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: shimmer 2.4s linear infinite; }
+
+  #dock { position: fixed; right: 14px; bottom: 14px; z-index: 6; display: flex; align-items: center; gap: 10px; background: rgba(8,6,20,0.82); border: 1px solid rgba(196,181,253,0.35); border-radius: 999px; padding: 8px 14px 8px 8px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #playBtn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--violet); color: #fff; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  #playBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #playBtn:focus-visible, #volume:focus-visible { outline: 2px solid var(--violet-2); outline-offset: 3px; }
+  #volume { width: 96px; accent-color: var(--violet); }
+  #audioNote { position: fixed; right: 14px; bottom: 66px; z-index: 6; font-size: 0.72rem; color: #cfc6f0; background: rgba(8,6,20,0.82); padding: 6px 10px; border-radius: 10px; max-width: 240px; }
+  html[dir="rtl"] #dock { right: auto; left: 14px; }
+
+  #enterStore { position: fixed; left: 14px; bottom: 14px; z-index: 6; background: var(--violet); color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+  #enterStore:focus-visible { outline: 2px solid var(--violet-2); outline-offset: 3px; }
+  html[dir="rtl"] #enterStore { left: auto; right: 14px; }
+  #adminLock { position: fixed; left: 14px; bottom: 62px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(196,181,253,0.25); background: rgba(8,6,20,0.45); color: rgba(255,255,255,0.45); cursor: pointer; font-size: 0.9rem; line-height: 1; }
+  #adminLock:hover { color: #fff; }
+  html[dir="rtl"] #adminLock { left: auto; right: 14px; }
+
+  .overlay { position: fixed; inset: 0; z-index: 30; background: rgba(5,4,18,0.82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; }
+  .panel { background: #17112e; border: 1px solid rgba(196,181,253,0.4); border-radius: 18px; padding: 22px; width: min(440px, 92vw); max-height: 90vh; overflow: auto; color: #f5f3ff; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+  .panel h2 { font-size: 1.15rem; margin-bottom: 14px; color: var(--gold); }
+  .panel .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; font-size: 0.9rem; }
+  .panel input[type="text"], .panel input[type="password"], .panel input[type="number"] { flex: 1; min-width: 120px; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(196,181,253,0.4); background: #0d0a1f; color: #fff; font: inherit; }
+  .btn { background: var(--violet); color: #fff; border: 0; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: transparent; border: 1px solid rgba(196,181,253,0.5); color: #e9e3ff; }
+  .msg { color: #ffb4b4; font-size: 0.85rem; min-height: 1.2em; margin-top: 6px; }
+  .note { color: #cfc6f0; font-size: 0.8rem; margin-top: 4px; }
+  .panel label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+
+  #store { background: #0b0a1f; align-items: stretch; justify-content: stretch; }
+  #sc { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; pointer-events: none; }
+  #hud .chip { background: rgba(8,6,20,0.78); border: 1px solid rgba(196,181,253,0.35); border-radius: 999px; padding: 7px 13px; font-size: 0.85rem; color: #f5f3ff; }
+  #hud .btn { pointer-events: auto; }
+  #bubble { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); max-width: min(520px, 92vw); background: #fffaf0; color: #2a1d14; border-radius: 16px; padding: 12px 16px; font-size: 0.95rem; box-shadow: 0 10px 26px rgba(0,0,0,0.45); text-align: center; }
+  #cartList { position: absolute; left: 10px; top: 60px; background: rgba(8,6,20,0.78); border: 1px solid rgba(196,181,253,0.35); border-radius: 12px; padding: 8px 10px; font-size: 0.8rem; max-width: 200px; max-height: 40vh; overflow: auto; }
+  #cartList div { padding: 2px 0; }
+  #dpad { position: absolute; left: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 6px; touch-action: none; }
+  #dpad button { background: rgba(139,92,246,0.7); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 14px; font-size: 1.2rem; user-select: none; -webkit-user-select: none; }
+  #dpad button:active { background: #a78bfa; }
+  #dpad .up { grid-column: 2; grid-row: 1; } #dpad .left { grid-column: 1; grid-row: 2; } #dpad .right { grid-column: 3; grid-row: 2; } #dpad .down { grid-column: 2; grid-row: 3; }
+  #actions { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+  #actions .btn { min-width: 140px; min-height: 48px; font-size: 1rem; }
+  #actions .btn:disabled { opacity: 0.45; }
+  #storeHint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 0.75rem; color: #cfc6f0; background: rgba(8,6,20,0.7); padding: 6px 12px; border-radius: 999px; max-width: 92vw; text-align: center; }
+  @media (max-width: 560px) { main { padding-top: 11vh; } .clock { gap: 8px; } .unit { padding: 10px 4px; border-radius: 14px; } #volume { width: 70px; } #audioNote { display: none; } .langs button { min-width: 36px; padding: 0 7px; } #enterStore { font-size: 0.85rem; } #cartList { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .num, .hny, #banner.show, #glow.on { animation: none; } body.shake { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header id="top">
+  <nav class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    <button type="button" data-lang="ar" aria-pressed="false">AR</button>
+  </nav>
+</header>
+
+<main>
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="title"></h1>
+  <div class="target" id="target"></div>
+  <div class="reset" id="reset"></div>
+  <div class="custom hidden" id="custom"></div>
+
+  <section id="countdown" class="fade">
+    <div class="clock">
+      <div class="unit"><div class="num" id="d">00</div><div class="label" data-k="days"></div></div>
+      <div class="unit"><div class="num" id="h">00</div><div class="label" data-k="hours"></div></div>
+      <div class="unit"><div class="num" id="m">00</div><div class="label" data-k="minutes"></div></div>
+      <div class="unit"><div class="num" id="s">00</div><div class="label" data-k="seconds"></div></div>
+    </div>
+  </section>
+
+  <section id="celebrate" class="hidden fade">
+    <div class="hny" id="hny"></div>
+  </section>
+</main>
+
+<button id="enterStore" type="button">ENTER STORE</button>
+<button id="adminLock" type="button" aria-label="Admin" title="Admin">&#128274;</button>
+
+<div id="banner" aria-live="polite"></div>
+<footer id="footer"></footer>
+
+<div id="audioNote" class="hidden"></div>
+<div id="dock">
+  <button id="playBtn" aria-label="Play music" aria-pressed="false">&#9654;</button>
+  <input id="volume" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Volume">
+  <audio id="audio" preload="none"></audio>
+</div>
+
+<div id="store" class="overlay hidden" role="dialog" aria-label="Grocery store">
+  <canvas id="sc" aria-hidden="true"></canvas>
+  <div id="hud">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="chip" id="hudCart"></span>
+      <span class="chip" id="hudCoins"></span>
+    </div>
+    <button class="btn ghost" id="exitBtn" type="button" style="pointer-events:auto"></button>
+  </div>
+  <div id="bubble" class="hidden"></div>
+  <div id="cartList" aria-label="Basket"></div>
+  <div id="dpad">
+    <button class="up" type="button" data-dir="up" aria-label="Up">&#9650;</button>
+    <button class="left" type="button" data-dir="left" aria-label="Left">&#9664;</button>
+    <button class="right" type="button" data-dir="right" aria-label="Right">&#9654;</button>
+    <button class="down" type="button" data-dir="down" aria-label="Down">&#9660;</button>
+  </div>
+  <div id="actions">
+    <button class="btn" id="grabBtn" type="button"></button>
+    <button class="btn" id="payBtn" type="button"></button>
+  </div>
+  <div id="storeHint"></div>
+</div>
+
+<div id="gate" class="overlay hidden" role="dialog" aria-label="Passcode">
+  <div class="panel">
+    <h2>Passcode</h2>
+    <div class="row">
+      <input id="gateInput" type="password" autocomplete="off" aria-label="Passcode">
+      <button class="btn" id="gateBtn" type="button">Unlock</button>
+    </div>
+    <div class="msg" id="gateMsg"></div>
+    <div class="row"><button class="btn ghost" id="gateClose" type="button">Cancel</button></div>
+  </div>
+</div>
+
+<div id="admin" class="overlay hidden" role="dialog" aria-label="Admin panel">
+  <div class="panel">
+    <h2>Admin</h2>
+    <div class="row"><button class="btn" id="aCelebrate" type="button">Trigger New Year celebration now</button></div>
+    <div class="row"><strong>Announcement</strong></div>
+    <div class="row"><input id="aMsg" type="text" maxlength="140" placeholder="Custom message shown above the countdown"></div>
+    <div class="row">
+      <button class="btn" id="aMsgSave" type="button">Save message</button>
+      <button class="btn ghost" id="aMsgClear" type="button">Clear</button>
+    </div>
+    <div class="row"><strong>Countdown time</strong></div>
+    <div class="row">
+      <input id="aShift" type="number" step="1" placeholder="Minutes (+ moves time forward)">
+      <button class="btn" id="aShiftSave" type="button">Apply</button>
+      <button class="btn ghost" id="aShiftReset" type="button">Reset</button>
+    </div>
+    <div class="note" id="aShiftNote"></div>
+    <div class="row"><strong>Snow intensity</strong></div>
+    <div class="row">
+      <input id="aSnow" type="range" min="0" max="3" step="1" aria-label="Snow intensity">
+      <span id="aSnowVal"></span>
+    </div>
+    <div class="row"><strong>Grocery store</strong></div>
+    <div class="row"><label><input id="aInf" type="checkbox"> Infinite coins</label></div>
+    <div class="row"><label><input id="aUnlock" type="checkbox"> Unlock all grocery items</label></div>
+    <div class="row"><button class="btn" id="aGive" type="button">Give 50 coins</button></div>
+    <div class="row"><button class="btn ghost" id="aLock" type="button">Close and lock</button></div>
+    <div class="note">Settings are saved in this browser only.</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const AUDIO_URL = "";
+  const NYE = new Date("2027-01-01T00:00:00+01:00");
+  const RESET = new Date("2027-01-01T00:30:00+01:00");
+  const NEXT_AT = new Date("2027-02-14T00:00:00+01:00");
+  const TEST = /[?&]test=1/.test(location.search);
+  // SHA-256 of the two admin passcodes. Plain passcodes are not stored here.
+  const ADMIN_HASHES = ["84a3be7d4874a98b19476c7b870fba3b93a130799165606043766ed9872d43f0", "1c0e147e6071fdf6fbdad9b7add2ecac421cbb056ab74256ce78a910f97933bd"];
+
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  const getOffset = () => parseFloat(store.get("ny-offset", "0")) || 0;
+  const nowMs = () => Date.now() + getOffset();
+
+  const T = {
+    en: { eyebrow: "Countdown", title: "New Year 2027", target: "Counting down to January 1, 2027, 00:00:00 Paris time",
+      reset: "(Countdown resets at 00:30 CET)", days: "Days", hours: "Hours", minutes: "Minutes", seconds: "Seconds",
+      banner: "HAPPY NEW YEAR 2027!", hny: "HAPPY NEW YEAR!", midnight: "Midnight", welcome: "Welcome, 2027",
+      midnightTarget: "January 1, 2027", next: "Up next", nextName: "Valentine's Day 2027",
+      nextTarget: "Counting down to February 14, 2027, 00:00:00 Paris time", footer: "Paris time (CET)",
+      play: "Play music", pause: "Pause music", audioNote: "Set AUDIO_URL in index.html to enable the jazz stream.",
+      enter: "ENTER STORE", sName: "SNOW MARKET", sExit: "Exit store", sCart: "Basket", sCoins: "Coins", sGrab: "GRAB", sPay: "CHECKOUT",
+      sHi: "Happy holidays, welcome to the Snow Market! Take a look around.", sNice: "Nice pick!",
+      sEmpty: "Your basket is empty. Grab a few treats first!", sPayOk: "That will be {0} coins!",
+      sThanks: "Did you find everything okay? Thank you, have an amazing New Year!", sShort: "That's {0} coins, and you have {1}. Want to put a few things back?",
+      sLocked: "That one is locked. Ask the admin to unlock it.", sKeys: "Move: arrows or WASD. Grab: Space or E. Checkout: stand at the counter, press C.",
+      sWalk: "Walk up to the counter to check out.", sNothing: "Nothing to grab here. Stand next to a shelf." },
+    fr: { eyebrow: "Compte à rebours", title: "Nouvel An 2027", target: "Compte à rebours jusqu'au 1er janvier 2027, 00:00:00 heure de Paris",
+      reset: "(Le compte à rebours se réinitialise à 00:30 CET)", days: "Jours", hours: "Heures", minutes: "Minutes", seconds: "Secondes",
+      banner: "BONNE ANNÉE 2027 !", hny: "BONNE ANNÉE !", midnight: "Minuit", welcome: "Bienvenue, 2027",
+      midnightTarget: "1er janvier 2027", next: "Prochain", nextName: "Saint-Valentin 2027",
+      nextTarget: "Compte à rebours jusqu'au 14 février 2027, 00:00:00 heure de Paris", footer: "Heure de Paris (CET)",
+      play: "Lancer la musique", pause: "Mettre en pause", audioNote: "Définissez AUDIO_URL dans index.html pour activer le flux jazz.",
+      enter: "ENTRER", sName: "MARCHÉ DE LA NEIGE", sExit: "Sortir", sCart: "Panier", sCoins: "Pièces", sGrab: "PRENDRE", sPay: "PAYER",
+      sHi: "Joyeuses fêtes, bienvenue au Marché de la Neige ! Faites un tour.", sNice: "Bon choix !",
+      sEmpty: "Votre panier est vide. Prenez d'abord quelques gourmandises !", sPayOk: "Cela fera {0} pièces !",
+      sThanks: "Vous avez trouvé tout ce qu'il vous fallait ? Merci, passez une merveilleuse Nouvelle Année !", sShort: "Cela fait {0} pièces, et vous en avez {1}. Voulez-vous remettre quelques articles ?",
+      sLocked: "Cet article est verrouillé. Demandez à l'admin de le débloquer.", sKeys: "Déplacer : flèches ou WASD. Prendre : Espace ou E. Payer : près de la caisse, touche C.",
+      sWalk: "Approchez-vous de la caisse pour payer.", sNothing: "Rien à prendre ici. Placez-vous près d'une étagère." },
+    es: { eyebrow: "Cuenta atrás", title: "Año Nuevo 2027", target: "Cuenta atrás hasta el 1 de enero de 2027, 00:00:00 hora de París",
+      reset: "(La cuenta atrás se reinicia a las 00:30 CET)", days: "Días", hours: "Horas", minutes: "Minutos", seconds: "Segundos",
+      banner: "¡FELIZ AÑO NUEVO 2027!", hny: "¡FELIZ AÑO NUEVO!", midnight: "Medianoche", welcome: "Bienvenido, 2027",
+      midnightTarget: "1 de enero de 2027", next: "Siguiente", nextName: "San Valentín 2027",
+      nextTarget: "Cuenta atrás hasta el 14 de febrero de 2027, 00:00:00 hora de París", footer: "Hora de París (CET)",
+      play: "Reproducir música", pause: "Pausar música", audioNote: "Configura AUDIO_URL en index.html para activar la transmisión de jazz.",
+      enter: "ENTRAR", sName: "MERCADO DE LA NIEVE", sExit: "Salir", sCart: "Cesta", sCoins: "Monedas", sGrab: "COGER", sPay: "PAGAR",
+      sHi: "¡Felices fiestas, bienvenido al Mercado de la Nieve! Eche un vistazo.", sNice: "¡Buena elección!",
+      sEmpty: "Su cesta está vacía. ¡Coja algunos caprichos primero!", sPayOk: "¡Son {0} monedas!",
+      sThanks: "¿Encontró todo bien? ¡Gracias, que tenga un Año Nuevo maravilloso!", sShort: "Son {0} monedas y usted tiene {1}. ¿Devuelve algunas cosas?",
+      sLocked: "Este artículo está bloqueado. Pida al admin que lo desbloquee.", sKeys: "Mover: flechas o WASD. Coger: Espacio o E. Pagar: junto a la caja, tecla C.",
+      sWalk: "Acérquese a la caja para pagar.", sNothing: "No hay nada que coger aquí. Póngase junto a un estante." },
+    de: { eyebrow: "Countdown", title: "Neujahr 2027", target: "Countdown bis 1. Januar 2027, 00:00:00 Pariser Zeit",
+      reset: "(Countdown wird um 00:30 CET zurückgesetzt)", days: "Tage", hours: "Stunden", minutes: "Minuten", seconds: "Sekunden",
+      banner: "FROHES NEUES JAHR 2027!", hny: "FROHES NEUES JAHR!", midnight: "Mitternacht", welcome: "Willkommen, 2027",
+      midnightTarget: "1. Januar 2027", next: "Als Nächstes", nextName: "Valentinstag 2027",
+      nextTarget: "Countdown bis 14. Februar 2027, 00:00:00 Pariser Zeit", footer: "Pariser Zeit (CET)",
+      play: "Musik abspielen", pause: "Musik pausieren", audioNote: "Setze AUDIO_URL in index.html, um den Jazz-Stream zu aktivieren.",
+      enter: "EINTRETEN", sName: "SCHNEEMARKT", sExit: "Raus", sCart: "Korb", sCoins: "Münzen", sGrab: "NEHMEN", sPay: "BEZAHLEN",
+      sHi: "Frohe Feiertage, willkommen im Schneemarkt! Schauen Sie sich um.", sNice: "Gute Wahl!",
+      sEmpty: "Ihr Korb ist leer. Holen Sie sich zuerst ein paar Leckereien!", sPayOk: "Das macht {0} Münzen!",
+      sThanks: "Haben Sie alles gefunden? Danke, haben Sie ein wunderschönes neues Jahr!", sShort: "Das sind {0} Münzen, Sie haben {1}. Möchten Sie ein paar Sachen zurücklegen?",
+      sLocked: "Dieser Artikel ist gesperrt. Bitten Sie den Admin, ihn freizuschalten.", sKeys: "Bewegen: Pfeile oder WASD. Nehmen: Leertaste oder E. Bezahlen: an der Kasse, Taste C.",
+      sWalk: "Gehen Sie zur Kasse, um zu bezahlen.", sNothing: "Hier gibt es nichts zu nehmen. Stellen Sie sich neben ein Regal." },
+    ar: { eyebrow: "العد التنازلي", title: "رأس السنة 2027", target: "العد التنازلي حتى 1 يناير 2027، 00:00:00 بتوقيت باريس",
+      reset: "(يُعاد ضبط العد التنازلي في 00:30 CET)", days: "أيام", hours: "ساعات", minutes: "دقائق", seconds: "ثوانٍ",
+      banner: "سنة جديدة سعيدة 2027!", hny: "سنة جديدة سعيدة!", midnight: "منتصف الليل", welcome: "مرحباً 2027",
+      midnightTarget: "1 يناير 2027", next: "التالي", nextName: "عيد الحب 2027",
+      nextTarget: "العد التنازلي حتى 14 فبراير 2027، 00:00:00 بتوقيت باريس", footer: "توقيت باريس (CET)",
+      play: "تشغيل الموسيقى", pause: "إيقاف الموسيقى", audioNote: "اضبط AUDIO_URL في index.html لتفعيل بث الجاز.",
+      enter: "ادخل المتجر", sName: "سوق الثلج", sExit: "خروج", sCart: "السلة", sCoins: "العملات", sGrab: "التقاط", sPay: "الدفع",
+      sHi: "عيد سعيد، أهلاً بك في سوق الثلج! تفضل بالتجول.", sNice: "اختيار رائع!",
+      sEmpty: "سلتك فارغة. التقط بعض الحلويات أولاً!", sPayOk: "المجموع {0} عملة!",
+      sThanks: "هل وجدت كل شيء بخير؟ شكراً، أتمنى لك سنة جديدة رائعة!", sShort: "المجموع {0} عملة ولديك {1}. هل تعيد بعض الأشياء؟",
+      sLocked: "هذا العنصر مقفل. اطلب من المشرف فتحه.", sKeys: "التحرك: الأسهم أو WASD. التقاط: مسافة أو E. الدفع: قرب الكاشير، اضغط C.",
+      sWalk: "اقترب من الكاشير للدفع.", sNothing: "لا يوجد شيء هنا لالتقاطه. قف بجانب رف." }
+  };
+  let lang = "en";
+  { const s = store.get("ny-lang", "en"); if (T[s]) lang = s; }
+  let phase = "countdown";
+  let celebrating = false;
+
+  function paintPhase() {
+    const t = T[lang];
+    if (phase === "countdown") {
+      $("eyebrow").textContent = t.eyebrow; $("title").textContent = t.title; $("target").textContent = t.target;
+    } else if (phase === "celebrate") {
+      $("eyebrow").textContent = t.midnight; $("title").textContent = t.welcome; $("target").textContent = t.midnightTarget;
+    } else {
+      $("eyebrow").textContent = t.next; $("title").textContent = t.nextName; $("target").textContent = t.nextTarget;
+    }
+    $("hny").textContent = t.hny;
+    $("reset").textContent = t.reset;
+    $("footer").textContent = t.footer;
+    $("banner").textContent = t.banner;
+    $("enterStore").textContent = t.enter;
+    document.querySelectorAll("[data-k]").forEach(el => { el.textContent = t[el.dataset.k]; });
+    $("playBtn").setAttribute("aria-label", $("audio").paused ? t.play : t.pause);
+    $("audioNote").textContent = t.audioNote;
+    paintStoreText();
+  }
+
+  function applyLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+    store.set("ny-lang", l);
+    paintPhase();
+  }
+  document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+  const worldC = $("world"), wctx = worldC.getContext("2d");
+  let W = 0, H = 0, DPR = 1, SC = 1, stars = [], people = [];
+  let groceryRect = null;
+
+  function rr(x, y, w, h, r) {
+    wctx.beginPath(); wctx.moveTo(x + r, y); wctx.lineTo(x + w - r, y); wctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    wctx.lineTo(x + w, y + h - r); wctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); wctx.lineTo(x + r, y + h);
+    wctx.quadraticCurveTo(x, y + h, x, y + h - r); wctx.lineTo(x, y + r); wctx.quadraticCurveTo(x, y, x + r, y); wctx.closePath();
+  }
+
+  function layoutWorld() {
+    W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+    worldC.width = W * DPR; worldC.height = H * DPR;
+    SC = Math.max(0.6, Math.min(1.25, W / 1000));
+    stars = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.55, r: Math.random() * 1.4 + 0.3, ph: Math.random() * 6.28 }));
+    const lane = H * 0.9;
+    const dirs = [1, -1, 1, -1, 1];
+    const kinds = [
+      { coat: "#e0524f", pants: "#2d3a6b", scarf: "#ffd23f", hat: "#2a9d8f" },
+      { coat: "#3b82f6", pants: "#3b3b3b", scarf: "#ffffff", hat: "#f97316" },
+      { coat: "#a855f7", pants: "#24324f", scarf: "#f472b6", hat: "#facc15" },
+      { coat: "#22c55e", pants: "#5b3a29", scarf: "#ef4444", hat: "#ffffff" },
+      { coat: "#f59e0b", pants: "#1f2937", scarf: "#60a5fa", hat: "#dc2626" }
+    ];
+    people = kinds.map((k, i) => ({
+      x: (i / kinds.length) * W + Math.random() * 60, y: lane + (i % 2 ? 14 : 0) * SC,
+      dir: dirs[i], v: (0.5 + Math.random() * 0.4) * SC, ph: Math.random() * 6.28, s: (0.95 + Math.random() * 0.25) * SC,
+      ...k, dog: i === 0
+    }));
+  }
+
+  function hill(color, baseY, amp, freq, phase, snow) {
+    wctx.beginPath(); wctx.moveTo(0, H);
+    for (let x = 0; x <= W + 8; x += 8) {
+      const y = baseY - amp * Math.sin(x * freq + phase) - amp * 0.45 * Math.sin(x * freq * 2.3 + phase * 1.7);
+      wctx.lineTo(x, y);
+    }
+    wctx.lineTo(W, H); wctx.closePath(); wctx.fillStyle = color; wctx.fill();
+    if (snow) { wctx.globalAlpha = 0.9; wctx.fillStyle = "#f4f7ff"; wctx.fill(); wctx.globalAlpha = 1; }
+  }
+
+  function glow(x, y, r, color, alpha) {
+    const g = wctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color.replace("A", alpha)); g.addColorStop(1, color.replace("A", 0));
+    wctx.fillStyle = g; wctx.beginPath(); wctx.arc(x, y, r, 0, 6.283); wctx.fill();
+  }
+
+  function shop(x, base, w, h, wall, roof, sign, chimney, t) {
+    const top = base - h;
+    wctx.fillStyle = roof;
+    wctx.beginPath(); wctx.moveTo(x - 8 * SC, top); wctx.lineTo(x + w / 2, top - w * 0.42); wctx.lineTo(x + w + 8 * SC, top); wctx.closePath(); wctx.fill();
+    wctx.fillStyle = "#fbfdff";
+    wctx.beginPath(); wctx.moveTo(x + w * 0.28, top - w * 0.2); wctx.lineTo(x + w / 2, top - w * 0.42); wctx.lineTo(x + w * 0.72, top - w * 0.2); wctx.quadraticCurveTo(x + w / 2, top - w * 0.14, x + w * 0.28, top - w * 0.2); wctx.fill();
+    if (chimney) {
+      const cx = x + w * 0.75, cy = top - w * 0.3;
+      wctx.fillStyle = "#7c3f2a"; wctx.fillRect(cx, cy - 22 * SC, 12 * SC, 26 * SC);
+      wctx.fillStyle = "#fbfdff"; wctx.fillRect(cx - 2 * SC, cy - 24 * SC, 16 * SC, 4 * SC);
+      for (let i = 0; i < 4; i++) {
+        const age = (t * 0.25 + i / 4) % 1;
+        wctx.globalAlpha = (1 - age) * 0.55;
+        wctx.fillStyle = "#ffffff";
+        wctx.beginPath(); wctx.arc(cx + 6 * SC + Math.sin(age * 6 + i) * 6 * SC, cy - 26 * SC - age * 46 * SC, (3 + age * 7) * SC, 0, 6.283); wctx.fill();
+      }
+      wctx.globalAlpha = 1;
+    }
+    wctx.fillStyle = wall; wctx.fillRect(x, top, w, h);
+    const winY = top + h * 0.3, winW = w * 0.26, winH = h * 0.32;
+    [x + w * 0.1, x + w * 0.64].forEach(wx => {
+      glow(wx + winW / 2, winY + winH / 2, winW * 2.2, "rgba(255,210,90,A)", 0.45);
+      wctx.fillStyle = "#ffd75e"; wctx.fillRect(wx, winY, winW, winH);
+      wctx.strokeStyle = "#fff6d1"; wctx.lineWidth = 2 * SC; wctx.strokeRect(wx, winY, winW, winH);
+      wctx.beginPath(); wctx.moveTo(wx + winW / 2, winY); wctx.lineTo(wx + winW / 2, winY + winH); wctx.stroke();
+    });
+    wctx.fillStyle = "#fbfdff"; wctx.fillRect(x - 2 * SC, top + h * 0.12, w + 4 * SC, 5 * SC);
+    wctx.fillStyle = "#5a2e1d"; rr(x + w * 0.4, base - h * 0.32, w * 0.2, h * 0.32, 3 * SC); wctx.fill();
+    glow(x + w * 0.5, base - h * 0.2, w * 0.8, "rgba(255,200,80,A)", 0.18);
+    wctx.fillStyle = "rgba(20,12,40,0.7)"; rr(x + w * 0.12, top + h * 0.05, w * 0.76, 22 * SC, 8 * SC); wctx.fill();
+    wctx.fillStyle = "#ffe9a8"; wctx.font = `${Math.round(14 * SC)}px system-ui, sans-serif`; wctx.textAlign = "center";
+    wctx.fillText(sign, x + w / 2, top + h * 0.05 + 16 * SC); wctx.textAlign = "left";
+    return { x, y: top, w, h: base - top };
+  }
+
+  function lamp(x, base, t) {
+    const top = base - 78 * SC;
+    wctx.strokeStyle = "#2b2456"; wctx.lineWidth = 4 * SC; wctx.beginPath(); wctx.moveTo(x, base); wctx.lineTo(x, top); wctx.stroke();
+    wctx.beginPath(); wctx.moveTo(x, top); wctx.quadraticCurveTo(x + 8 * SC, top - 6 * SC, x + 14 * SC, top + 2 * SC); wctx.stroke();
+    const flicker = 0.9 + 0.1 * Math.sin(t * 7 + x);
+    glow(x + 14 * SC, top + 6 * SC, 70 * SC, "rgba(255,200,90,A)", 0.55 * flicker);
+    wctx.fillStyle = "#fff1b8"; wctx.beginPath(); wctx.arc(x + 14 * SC, top + 8 * SC, 5 * SC, 0, 6.283); wctx.fill();
+    wctx.fillStyle = "#fbfdff"; wctx.beginPath(); wctx.ellipse(x + 14 * SC, top + 2 * SC, 9 * SC, 3 * SC, 0, Math.PI, 0); wctx.fill();
+  }
+
+  function person(p) {
+    const s = p.s, sw = Math.sin(p.ph) * 6 * s, bob = Math.abs(Math.sin(p.ph)) * 2 * s;
+    const x = p.x, y = p.y - bob;
+    wctx.lineCap = "round";
+    wctx.strokeStyle = p.pants; wctx.lineWidth = 4 * s;
+    wctx.beginPath(); wctx.moveTo(x - 3 * s, y - 14 * s); wctx.lineTo(x - 3 * s + sw, y); wctx.moveTo(x + 3 * s, y - 14 * s); wctx.lineTo(x + 3 * s - sw, y); wctx.stroke();
+    wctx.fillStyle = "#2b2b2b";
+    wctx.beginPath(); wctx.ellipse(x - 3 * s + sw + 2 * s * p.dir, y + 1 * s, 3 * s, 1.6 * s, 0, 0, 6.283); wctx.fill();
+    wctx.beginPath(); wctx.ellipse(x + 3 * s - sw + 2 * s * p.dir, y + 1 * s, 3 * s, 1.6 * s, 0, 0, 6.283); wctx.fill();
+    wctx.strokeStyle = p.coat; wctx.lineWidth = 3 * s;
+    wctx.beginPath(); wctx.moveTo(x - 6 * s, y - 31 * s); wctx.lineTo(x - 9 * s - sw * 0.6, y - 20 * s); wctx.moveTo(x + 6 * s, y - 31 * s); wctx.lineTo(x + 9 * s + sw * 0.6, y - 20 * s); wctx.stroke();
+    wctx.fillStyle = p.coat; rr(x - 7 * s, y - 34 * s, 14 * s, 21 * s, 5 * s); wctx.fill();
+    wctx.fillStyle = p.scarf; wctx.fillRect(x - 6 * s, y - 35 * s, 12 * s, 4 * s);
+    wctx.fillRect(x + 3 * s, y - 33 * s, 3 * s, 7 * s);
+    wctx.fillStyle = "#f3c9a0"; wctx.beginPath(); wctx.arc(x, y - 41 * s, 6 * s, 0, 6.283); wctx.fill();
+    wctx.fillStyle = "#2b1d14"; wctx.beginPath(); wctx.arc(x + 2 * s * p.dir, y - 41 * s, 0.9 * s, 0, 6.283); wctx.fill();
+    wctx.fillStyle = p.hat; wctx.beginPath(); wctx.arc(x, y - 43 * s, 6.5 * s, Math.PI, 0); wctx.fill(); wctx.fillRect(x - 6.5 * s, y - 43 * s, 13 * s, 2.5 * s);
+    wctx.fillStyle = "#ffffff"; wctx.beginPath(); wctx.arc(x, y - 50 * s, 2.2 * s, 0, 6.283); wctx.fill();
+    if (p.dog) dog(x - 20 * s * p.dir, y, s, p.ph, p.dir);
+  }
+
+  function dog(x, y, s, ph, dir) {
+    const sw = Math.sin(ph + 1.2) * 4 * s;
+    wctx.strokeStyle = "#8a5a3b"; wctx.lineWidth = 2 * s;
+    wctx.beginPath(); wctx.moveTo(x - dir * 8 * s, y - 12 * s); wctx.lineTo(x + dir * 12 * s, y - 14 * s); wctx.stroke();
+    wctx.lineWidth = 2.5 * s; wctx.lineCap = "round";
+    wctx.beginPath(); wctx.moveTo(x - 6 * s, y - 4 * s); wctx.lineTo(x - 6 * s + sw, y); wctx.moveTo(x + 4 * s, y - 4 * s); wctx.lineTo(x + 4 * s - sw, y); wctx.stroke();
+    wctx.fillStyle = "#c98b57";
+    wctx.beginPath(); wctx.ellipse(x, y - 8 * s, 10 * s, 5 * s, 0, 0, 6.283); wctx.fill();
+    wctx.beginPath(); wctx.arc(x + dir * 10 * s, y - 12 * s, 5 * s, 0, 6.283); wctx.fill();
+    wctx.beginPath(); wctx.ellipse(x + dir * 12 * s, y - 16 * s, 2 * s, 3.5 * s, dir * 0.4, 0, 6.283); wctx.fill();
+    wctx.fillStyle = "#2b1d14"; wctx.beginPath(); wctx.arc(x + dir * 12 * s, y - 13 * s, 1 * s, 0, 6.283); wctx.fill();
+    wctx.strokeStyle = "#c98b57"; wctx.lineWidth = 3 * s;
+    wctx.beginPath(); wctx.moveTo(x - dir * 9 * s, y - 9 * s); wctx.quadraticCurveTo(x - dir * 16 * s, y - 16 * s + Math.sin(ph * 2) * 2 * s, x - dir * 14 * s, y - 20 * s); wctx.stroke();
+  }
+
+  function drawWorld(t) {
+    wctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    wctx.clearRect(0, 0, W, H);
+    const sky = wctx.createLinearGradient(0, 0, 0, H * 0.8);
+    sky.addColorStop(0, "#0a0a2e"); sky.addColorStop(0.55, "#2a1d62"); sky.addColorStop(1, "#6b3fa0");
+    wctx.fillStyle = sky; wctx.fillRect(0, 0, W, H);
+    stars.forEach(s => {
+      wctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.3 + s.ph));
+      wctx.fillStyle = "#fff"; wctx.beginPath(); wctx.arc(s.x, s.y, s.r, 0, 6.283); wctx.fill();
+    });
+    wctx.globalAlpha = 1;
+    glow(W * 0.85, H * 0.14, 90 * SC, "rgba(255,246,200,A)", 0.35);
+    wctx.fillStyle = "#fff7d6"; wctx.beginPath(); wctx.arc(W * 0.85, H * 0.14, 26 * SC, 0, 6.283); wctx.fill();
+    hill("#4a3f94", H * 0.6, 26 * SC, 0.0045, 0.5, true);
+    hill("#6a5cb8", H * 0.7, 22 * SC, 0.006, 2.2, true);
+    const base = H * 0.72;
+    shop(W * 0.02, base, 110 * SC, 104 * SC, "#f6b7c4", "#8a3b4f", "BAKERY", false, t);
+    shop(W * 0.2, base, 100 * SC, 92 * SC, "#c8895a", "#5b3520", "CAFÉ", true, t);
+    groceryRect = shop(W * 0.39, base, 150 * SC, 116 * SC, "#9fe3b0", "#1f6b4a", "GROCERY", true, t);
+    shop(W * 0.62, base, 118 * SC, 110 * SC, "#7fd1c2", "#2d5d6b", "GIFTS", false, t);
+    shop(W * 0.82, base, 95 * SC, 88 * SC, "#b7a7f5", "#3d3476", "TOYS", true, t);
+    lamp(W * 0.17, base + 4 * SC, t);
+    lamp(W * 0.56, base + 4 * SC, t);
+    lamp(W * 0.8, base + 4 * SC, t);
+    hill("#eef3ff", H * 0.84, 14 * SC, 0.008, 4.1, false);
+    wctx.fillStyle = "#d8e2fb"; wctx.fillRect(0, H * 0.9, W, 6 * SC);
+    people.forEach(p => {
+      p.x += p.dir * p.v;
+      p.ph += p.v * 0.22 * p.dir;
+      if (p.dir > 0 && p.x > W + 60) p.x = -60;
+      if (p.dir < 0 && p.x < -60) p.x = W + 60;
+      person(p);
+    });
+  }
+
+  const snowC = $("snow"), sctx = snowC.getContext("2d");
+  let flakes = [];
+  const snowLevel = () => parseInt(store.get("ny-snow", "1"), 10);
+  function sizeSnow() {
+    snowC.width = innerWidth * DPR; snowC.height = innerHeight * DPR;
+    const lvl = snowLevel();
+    const n = lvl === 0 ? 0 : Math.round((140 * (innerWidth / 1280) + 40) * [0, 0.5, 1, 2][lvl]);
+    flakes = Array.from({ length: n }, () => ({
+      x: Math.random() * snowC.width, y: Math.random() * snowC.height,
+      r: (Math.random() * 1.6 + 0.6) * DPR,
+      vy: (0.25 + Math.random() * 0.45) * DPR * (lvl >= 3 ? 1.6 : 1),
+      drift: Math.random() * 6.28, sway: 0.2 + Math.random() * 0.4 }));
+  }
+  function drawSnow() {
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.clearRect(0, 0, snowC.width, snowC.height);
+    const t = performance.now() / 1000;
+    flakes.forEach(f => {
+      f.y += f.vy * (celebrating ? 2.2 : 1);
+      f.x += Math.sin(t * f.sway + f.drift) * 0.4 * DPR;
+      if (f.y > snowC.height + 4) { f.y = -4; f.x = Math.random() * snowC.width; }
+      sctx.globalAlpha = 0.5 + 0.5 * Math.sin(t + f.drift);
+      sctx.fillStyle = "rgba(255,255,255,0.9)";
+      sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 6.283); sctx.fill();
+    });
+    sctx.globalAlpha = 1;
+  }
+
+  const fxC = $("fx"), fctx = fxC.getContext("2d");
+  let bursts = [], confetti = [], lastAmbient = 0;
+  function resizeFx() { fxC.width = innerWidth * DPR; fxC.height = innerHeight * DPR; }
+  const GOLD = ["#ffd76a", "#fff3b0", "#ffb703"];
+  const NEON = ["#a78bfa", "#c4b5fd", "#67e8f9", "#f0abfc", "#ffffff"];
+
+  function burst(x, y, palette, count, speed) {
+    const parts = Array.from({ length: count }, () => {
+      const a = Math.random() * 6.283, v = (speed * (0.5 + Math.random())) * DPR;
+      return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 70 + Math.random() * 50 };
+    });
+    bursts.push({ parts, color: palette[Math.floor(Math.random() * palette.length)] });
+  }
+  function ambientBurst() { burst((0.12 + Math.random() * 0.76) * fxC.width, (0.08 + Math.random() * 0.36) * fxC.height, NEON, 48, 2.4); }
+  function bigBurst() { burst((0.1 + Math.random() * 0.8) * fxC.width, (0.06 + Math.random() * 0.4) * fxC.height, Math.random() < 0.6 ? GOLD : NEON, 90, 4.2); }
+  function spawnConfetti(n) {
+    for (let i = 0; i < n; i++) {
+      confetti.push({ x: Math.random() * fxC.width, y: -20 * DPR - Math.random() * fxC.height * 0.4,
+        vx: (Math.random() - 0.5) * 3 * DPR, vy: (1.5 + Math.random() * 3) * DPR,
+        w: (6 + Math.random() * 6) * DPR, h: (3 + Math.random() * 4) * DPR,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3,
+        color: [...GOLD, ...NEON][Math.floor(Math.random() * 8)] });
+    }
+  }
+  function drawFx() {
+    fctx.setTransform(1, 0, 0, 1, 0, 0);
+    fctx.fillStyle = "rgba(0,0,0,0.18)"; fctx.globalCompositeOperation = "destination-out";
+    fctx.fillRect(0, 0, fxC.width, fxC.height); fctx.globalCompositeOperation = "source-over";
+    const now = performance.now();
+    const ambientEvery = celebrating ? 320 : 2600, maxAlive = celebrating ? 14 : 3;
+    if (now - lastAmbient > ambientEvery && bursts.length < maxAlive) { ambientBurst(); lastAmbient = now; }
+    bursts = bursts.filter(b => {
+      let alive = false;
+      b.parts.forEach(p => {
+        if (p.life >= p.max) return;
+        alive = true; p.life++;
+        p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.035 * DPR;
+        p.x += p.vx; p.y += p.vy;
+        const k = 1 - p.life / p.max;
+        fctx.globalAlpha = k; fctx.fillStyle = b.color;
+        fctx.beginPath(); fctx.arc(p.x, p.y, 1.6 * DPR * k + 0.4, 0, 6.283); fctx.fill();
+      });
+      fctx.globalAlpha = 1;
+      return alive;
+    });
+    if (confetti.length) {
+      confetti = confetti.filter(c => c.y < fxC.height + 30 * DPR);
+      confetti.forEach(c => {
+        c.vy += 0.02 * DPR; c.x += c.vx + Math.sin(c.rot) * 0.8; c.y += c.vy; c.rot += c.vr;
+        fctx.save(); fctx.translate(c.x, c.y); fctx.rotate(c.rot); fctx.fillStyle = c.color;
+        fctx.globalAlpha = 0.95; fctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); fctx.restore();
+      });
+      fctx.globalAlpha = 1;
+    }
+  }
+
+  let actx = null;
+  function audioCtx() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, start, dur, type, gain) {
+    const a = audioCtx(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(gain, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(a.destination); o.start(start); o.stop(start + dur + 0.05);
+  }
+  function sfxPick() { const a = audioCtx(); if (!a) return; const t0 = a.currentTime; tone(880, t0, 0.12, "triangle", 0.15); tone(1320, t0 + 0.07, 0.16, "triangle", 0.12); }
+  function sfxCash() { const a = audioCtx(); if (!a) return; const t0 = a.currentTime; [1568, 2093, 2637].forEach((f, i) => tone(f, t0 + i * 0.09, 0.35, "square", 0.06)); }
+  function sfxDeny() { const a = audioCtx(); if (!a) return; const t0 = a.currentTime; tone(220, t0, 0.2, "sawtooth", 0.05); }
+  function playCelebrationSound() {
+    const a = audioCtx(); if (!a) return;
+    const t0 = a.currentTime + 0.05;
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, t0 + i * 0.12, 1.4, "triangle", 0.18));
+    for (let i = 0; i < 6; i++) tone(180 + Math.random() * 900, t0 + 0.6 + i * 0.35, 0.25, "sine", 0.06);
+  }
+
+  function bigEvent() {
+    celebrating = true;
+    document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake");
+    $("glow").classList.add("on");
+    const b = $("banner"); b.classList.add("show");
+    playCelebrationSound();
+    spawnConfetti(260);
+    for (let i = 0; i < 6; i++) setTimeout(bigBurst, i * 350);
+    const lg = setInterval(() => { if (Math.random() < 0.7) bigBurst(); }, 900);
+    const streams = [setInterval(() => spawnConfetti(30), 1200)];
+    setTimeout(() => {
+      clearInterval(lg); streams.forEach(clearInterval);
+      $("glow").classList.remove("on"); b.classList.remove("show");
+      celebrating = false;
+    }, 12000);
+  }
+
+  let eventFired = false;
+  function setPhase(p) {
+    if (phase === p) return;
+    phase = p;
+    if (p === "celebrate") {
+      $("countdown").classList.add("fade-out");
+      setTimeout(() => { $("countdown").classList.add("hidden"); $("celebrate").classList.remove("hidden"); requestAnimationFrame(() => $("celebrate").classList.remove("fade-out")); }, 600);
+    } else {
+      $("celebrate").classList.add("fade-out");
+      setTimeout(() => { $("celebrate").classList.add("hidden"); $("countdown").classList.remove("hidden"); requestAnimationFrame(() => $("countdown").classList.remove("fade-out")); }, 600);
+    }
+    paintPhase();
+  }
+
+  function setClock(diff) {
+    const total = Math.floor(diff / 1000);
+    $("d").textContent = pad(Math.floor(total / 86400));
+    $("h").textContent = pad(Math.floor((total % 86400) / 3600));
+    $("m").textContent = pad(Math.floor((total % 3600) / 60));
+    $("s").textContent = pad(total % 60);
+  }
+
+  function tick() {
+    const now = nowMs();
+    if (now < NYE.getTime()) {
+      setPhase("countdown"); setClock(NYE.getTime() - now);
+    } else if (now < RESET.getTime()) {
+      setPhase("celebrate");
+      if (!eventFired) { eventFired = true; bigEvent(); }
+    } else {
+      setPhase("next"); setClock(Math.max(0, NEXT_AT.getTime() - now));
+    }
+  }
+
+  function applyCustomMessage() {
+    const m = store.get("ny-msg", "");
+    const el = $("custom");
+    el.textContent = m; el.classList.toggle("hidden", !m);
+  }
+
+  const audio = $("audio"), playBtn = $("playBtn"), volume = $("volume");
+  audio.volume = parseFloat(volume.value);
+  if (!AUDIO_URL) { playBtn.disabled = true; $("audioNote").classList.remove("hidden"); } else { audio.src = AUDIO_URL; }
+  playBtn.addEventListener("click", async () => {
+    if (audio.paused) {
+      try { await audio.play(); playBtn.innerHTML = "&#10074;&#10074;"; playBtn.setAttribute("aria-pressed", "true"); }
+      catch (e) { $("audioNote").classList.remove("hidden"); }
+    } else {
+      audio.pause(); playBtn.innerHTML = "&#9654;"; playBtn.setAttribute("aria-pressed", "false");
+    }
+    paintPhase();
+  });
+  volume.addEventListener("input", () => { audio.volume = parseFloat(volume.value); });
+
+  // ---- Grocery store ----
+  const ITEMS = [
+    { n: "Festive cookie", p: 2, c: "#d97706" },
+    { n: "Candy cane", p: 1, c: "#ef4444" },
+    { n: "Hot cocoa", p: 3, c: "#7c3f2a" },
+    { n: "Red apple", p: 1, c: "#dc2626" },
+    { n: "Baguette", p: 2, c: "#eab308" },
+    { n: "Roast turkey", p: 6, c: "#b45309" },
+    { n: "Mince pie", p: 3, c: "#92400e" },
+    { n: "Soda", p: 2, c: "#2563eb" },
+    { n: "Gingerbread", p: 2, c: "#a16207" },
+    { n: "Holiday ham", p: 5, c: "#fb7185" },
+    { n: "Orange juice", p: 2, c: "#f97316" },
+    { n: "Cheese wheel", p: 4, c: "#facc15" },
+    { n: "Golden panettone", p: 15, c: "#fbbf24", locked: true },
+    { n: "Fireworks box", p: 10, c: "#8b5cf6", locked: true }
+  ];
+  // Each shelf lists the item indexes it stocks (3 per shelf)
+  const SHELF_ITEMS = [[0,1,2],[3,4,5],[6,7,8],[9,10,11],[0,3,6],[1,4,7],[2,5,8],[12,4,1],[13,11,0]];
+  const SHELVES = [];
+  [120, 360, 600].forEach(cx => [80, 200, 320].forEach(ry => SHELVES.push({ x: cx, y: ry, w: 150, h: 24 })));
+  const COUNTER = { x: 760, y: 440, w: 170, h: 60 };
+  const DOOR = { x: 20, y: 490, w: 70, h: 90 };
+  const S = { open: false, px: 120, py: 520, r: 14, keys: {}, cart: [], taken: [], walk: 0, cashierBob: 0, cashierBusy: false, dlgTimer: null, last: 0 };
+  const coins = () => parseInt(store.get("ny-coins", "20"), 10);
+  const infinite = () => store.get("ny-infinite", "0") === "1";
+  const unlocked = () => store.get("ny-unlock", "0") === "1";
+  const setCoins = (n) => store.set("ny-coins", Math.max(0, n));
+
+  function resetStoreVisit() {
+    S.px = 120; S.py = 520; S.cart = []; S.taken = SHELF_ITEMS.map(row => row.map(() => false));
+  }
+  function openStore() {
+    resetStoreVisit();
+    S.open = true;
+    $("store").classList.remove("hidden");
+    paintStoreText();
+    say(T[lang].sHi, 4200);
+    refreshHud();
+  }
+  function closeStore() {
+    S.open = false; S.keys = {};
+    $("store").classList.add("hidden");
+    $("bubble").classList.add("hidden");
+  }
+  function say(text, ms) {
+    const b = $("bubble");
+    b.textContent = text; b.classList.remove("hidden");
+    clearTimeout(S.dlgTimer);
+    S.dlgTimer = setTimeout(() => b.classList.add("hidden"), ms || 3000);
+  }
+  function fmt(s, a, b) { return s.replace("{0}", a).replace("{1}", b === undefined ? "" : b); }
+
+  function paintStoreText() {
+    const t = T[lang];
+    $("exitBtn").textContent = t.sExit;
+    $("grabBtn").textContent = t.sGrab;
+    $("payBtn").textContent = t.sPay;
+    $("storeHint").textContent = t.sKeys;
+    $("store").setAttribute("aria-label", t.sName);
+    refreshHud();
+  }
+
+  function cartTotal() { return S.cart.reduce((s, i) => s + ITEMS[i].p, 0); }
+  function refreshHud() {
+    const t = T[lang];
+    $("hudCart").textContent = `${t.sCart}: ${S.cart.length}`;
+    $("hudCoins").textContent = `${t.sCoins}: ${infinite() ? "∞" : coins()}`;
+    const list = $("cartList");
+    list.innerHTML = "";
+    S.cart.forEach(i => { const d = document.createElement("div"); d.textContent = `${ITEMS[i].n} (${ITEMS[i].p})`; list.appendChild(d); });
+  }
+
+  function hitRect(px, py, r, rc) {
+    const cx = Math.max(rc.x, Math.min(px, rc.x + rc.w));
+    const cy = Math.max(rc.y, Math.min(py, rc.y + rc.h));
+    return Math.hypot(px - cx, py - cy) < r;
+  }
+  function distRect(px, py, rc) {
+    const cx = Math.max(rc.x, Math.min(px, rc.x + rc.w));
+    const cy = Math.max(rc.y, Math.min(py, rc.y + rc.h));
+    return Math.hypot(px - cx, py - cy);
+  }
+  function blocked(x, y) { return SHELVES.some(s => hitRect(x, y, S.r, s)); }
+
+  function nearShelf() {
+    let best = -1, bd = 46;
+    SHELVES.forEach((s, i) => { const d = distRect(S.px, S.py, s); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function nearCounter() { return distRect(S.px, S.py, COUNTER) < 52; }
+
+  function grab() {
+    const t = T[lang];
+    const idx = nearShelf();
+    if (idx < 0) { say(t.sNothing, 2200); sfxDeny(); return; }
+    const row = SHELF_ITEMS[idx];
+    const k = S.taken[idx].findIndex(v => !v);
+    if (k < 0) { say(t.sNothing, 2200); sfxDeny(); return; }
+    const itemIdx = row[k];
+    const item = ITEMS[itemIdx];
+    if (item.locked && !unlocked()) { say(t.sLocked, 2600); sfxDeny(); return; }
+    S.taken[idx][k] = true;
+    S.cart.push(itemIdx);
+    sfxPick();
+    say(`${t.sNice} ${item.n} (${item.p})`, 1800);
+    refreshHud();
+  }
+
+  function checkout() {
+    const t = T[lang];
+    if (!nearCounter()) { say(t.sWalk, 2200); sfxDeny(); return; }
+    if (!S.cart.length) { say(t.sEmpty, 2600); sfxDeny(); return; }
+    const total = cartTotal();
+    if (!infinite() && coins() < total) { say(fmt(t.sShort, total, coins()), 4200); sfxDeny(); return; }
+    if (!infinite()) setCoins(coins() - total);
+    sfxCash();
+    say(fmt(t.sPayOk, total), 2400);
+    S.cashierBusy = true;
+    setTimeout(() => say(t.sThanks, 3800), 2500);
+    setTimeout(() => { S.cashierBusy = false; }, 6300);
+    S.cart = [];
+    refreshHud();
+  }
+
+  const MOVE = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+  let secretBuf = "";
+  addEventListener("keydown", (e) => {
+    if (S.open) {
+      if (MOVE[e.code]) { S.keys[MOVE[e.code]] = true; e.preventDefault(); return; }
+      if (e.code === "Space" || e.code === "KeyE") { grab(); e.preventDefault(); return; }
+      if (e.code === "KeyC" || e.code === "Enter") { checkout(); e.preventDefault(); return; }
+      if (e.code === "Escape") { closeStore(); }
+      return;
+    }
+    if (!$("admin").classList.contains("hidden") || !$("gate").classList.contains("hidden")) {
+      if (e.code === "Escape") { $("gate").classList.add("hidden"); $("admin").classList.add("hidden"); }
+      return;
+    }
+    if (e.key === "~" || e.key === "`") { openGate(); e.preventDefault(); return; }
+    if (e.key && e.key.length === 1) {
+      secretBuf = (secretBuf + e.key.toLowerCase()).slice(-8);
+      if (secretBuf.endsWith("sodzaga")) { secretBuf = ""; openGate(); }
+    }
+  });
+  addEventListener("keyup", (e) => { if (MOVE[e.code]) S.keys[MOVE[e.code]] = false; });
+
+  document.querySelectorAll("#dpad button").forEach(b => {
+    const dir = b.dataset.dir;
+    const on = (e) => { e.preventDefault(); S.keys[dir] = true; };
+    const off = (e) => { e.preventDefault(); S.keys[dir] = false; };
+    b.addEventListener("pointerdown", on);
+    b.addEventListener("pointerup", off);
+    b.addEventListener("pointerleave", off);
+    b.addEventListener("pointercancel", off);
+  });
+  $("grabBtn").addEventListener("click", grab);
+  $("payBtn").addEventListener("click", checkout);
+  $("exitBtn").addEventListener("click", closeStore);
+  $("enterStore").addEventListener("click", openStore);
+
+  worldC.addEventListener("click", (e) => {
+    if (!groceryRect) return;
+    const r = groceryRect, x = e.clientX, y = e.clientY;
+    if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) openStore();
+  });
+
+  function updateStore(dt) {
+    const sp = 170 * dt;
+    let dx = (S.keys.right ? 1 : 0) - (S.keys.left ? 1 : 0);
+    let dy = (S.keys.down ? 1 : 0) - (S.keys.up ? 1 : 0);
+    if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+    const nx = S.px + dx * sp, ny = S.py + dy * sp;
+    if (!blocked(nx, S.py)) S.px = nx;
+    if (!blocked(S.px, ny)) S.py = ny;
+    S.px = Math.max(40, Math.min(920, S.px));
+    S.py = Math.max(40, Math.min(560, S.py));
+    if (DOOR.x - 4 < S.px && S.px < DOOR.x + DOOR.w + 4 && S.py > DOOR.y && S.py < DOOR.y + DOOR.h) { closeStore(); return; }
+    if (dx || dy) S.walk += dt * 12;
+    S.cashierBob += dt;
+  }
+
+  function rr2(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+
+  function drawStore() {
+    const cvs = $("sc");
+    const cw = innerWidth, ch = innerHeight;
+    if (cvs.width !== cw * DPR || cvs.height !== ch * DPR) { cvs.width = cw * DPR; cvs.height = ch * DPR; }
+    const c = cvs.getContext("2d");
+    const sc = Math.min(cw / 960, ch / 600);
+    const ox = (cw - 960 * sc) / 2, oy = (ch - 600 * sc) / 2;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.fillStyle = "#0b0a1f"; c.fillRect(0, 0, cw, ch);
+    c.setTransform(DPR * sc, 0, 0, DPR * sc, DPR * ox, DPR * oy);
+    for (let gx = 0; gx < 960; gx += 48) for (let gy = 0; gy < 600; gy += 48) {
+      c.fillStyle = ((gx + gy) / 48) % 2 ? "#f3e7d3" : "#ead9bf";
+      c.fillRect(gx, gy, 48, 48);
+    }
+    c.fillStyle = "#7c4b2a"; c.fillRect(0, 0, 960, 34);
+    c.fillStyle = "#1f6b4a"; c.fillRect(0, 34, 960, 8);
+    c.fillStyle = "#fff3b0"; c.font = "bold 20px system-ui, sans-serif"; c.textAlign = "center";
+    c.fillText(T[lang].sName, 480, 24); c.textAlign = "left";
+    SHELVES.forEach((s, i) => {
+      c.fillStyle = "#b07a4a"; c.fillRect(s.x, s.y, s.w, s.h);
+      c.fillStyle = "#8a5a33"; c.fillRect(s.x, s.y + s.h - 4, s.w, 4);
+      const row = SHELF_ITEMS[i] || [];
+      row.forEach((itemIdx, k) => {
+        const it = ITEMS[itemIdx];
+        const gone = S.taken[i] && S.taken[i][k];
+        const lx = s.x + 22 + k * 46, ly = s.y - 14;
+        c.globalAlpha = gone ? 0.25 : 1;
+        const lockedNow = it.locked && !unlocked();
+        c.fillStyle = lockedNow ? "#6b6b7a" : it.c;
+        rr2(c, lx, ly, 30, 22, 5); c.fill();
+        c.fillStyle = "rgba(255,255,255,0.7)"; c.fillRect(lx + 4, ly + 4, 22, 3);
+        if (lockedNow) { c.fillStyle = "#fff"; c.font = "12px system-ui"; c.fillText("\uD83D\uDD12", lx + 9, ly + 17); }
+        c.globalAlpha = 1;
+      });
+    });
+    c.fillStyle = "#8b1e3f"; c.fillRect(COUNTER.x, COUNTER.y, COUNTER.w, COUNTER.h);
+    for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#d7263d"; c.fillRect(COUNTER.x + i * 21.25, COUNTER.y - 16, 21.25, 16); }
+    c.fillStyle = "#e9d5b5"; c.fillRect(COUNTER.x, COUNTER.y, COUNTER.w, 6);
+    const bob = Math.sin(S.cashierBob * 3) * (S.cashierBusy ? 3 : 1);
+    const cx = 845, cy = 395 + bob;
+    c.fillStyle = "#d7263d"; rr2(c, cx - 22, cy - 2, 44, 46, 10); c.fill();
+    c.fillStyle = "#ffd7b0"; c.beginPath(); c.arc(cx, cy - 18, 17, 0, 6.283); c.fill();
+    c.fillStyle = "#ffffff"; c.beginPath(); c.arc(cx, cy - 33, 5, 0, 6.283); c.fill();
+    c.fillStyle = "#d7263d"; c.beginPath(); c.moveTo(cx - 17, cy - 22); c.lineTo(cx + 17, cy - 22); c.lineTo(cx + 2, cy - 38); c.closePath(); c.fill();
+    c.fillStyle = "#fff"; c.fillRect(cx - 18, cy - 24, 36, 5);
+    c.fillStyle = "#2b1d14"; c.beginPath(); c.arc(cx - 6, cy - 18, 1.8, 0, 6.283); c.arc(cx + 6, cy - 18, 1.8, 0, 6.283); c.fill();
+    c.strokeStyle = "#2b1d14"; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy - 13, 5, 0.2, Math.PI - 0.2); c.stroke();
+    c.fillStyle = "#5a2e1d"; rr2(c, DOOR.x, DOOR.y, DOOR.w, DOOR.h, 6); c.fill();
+    c.fillStyle = "#ffd76a"; c.font = "bold 12px system-ui"; c.textAlign = "center";
+    c.fillText(T[lang].sExit, DOOR.x + DOOR.w / 2, DOOR.y + DOOR.h / 2 + 4); c.textAlign = "left";
+    const sw = Math.sin(S.walk) * 5, px = S.px, py = S.py;
+    c.strokeStyle = "#2d3a6b"; c.lineWidth = 4; c.lineCap = "round";
+    c.beginPath(); c.moveTo(px - 3, py - 12); c.lineTo(px - 3 + sw, py + 4); c.moveTo(px + 3, py - 12); c.lineTo(px + 3 - sw, py + 4); c.stroke();
+    c.fillStyle = "#e0524f"; rr2(c, px - 8, py - 30, 16, 20, 6); c.fill();
+    c.fillStyle = "#f3c9a0"; c.beginPath(); c.arc(px, py - 36, 7, 0, 6.283); c.fill();
+    c.fillStyle = "#2a9d8f"; c.beginPath(); c.arc(px, py - 39, 7, Math.PI, 0); c.fill(); c.fillRect(px - 7, py - 39, 14, 3);
+    c.fillStyle = "#ffd23f"; c.fillRect(px - 7, py - 27, 14, 4);
+    c.fillStyle = "#2b1d14"; c.beginPath(); c.arc(px + 2, py - 35, 1.1, 0, 6.283); c.fill();
+    if (nearCounter()) { c.fillStyle = "rgba(255,215,106,0.95)"; c.font = "bold 13px system-ui"; c.textAlign = "center"; c.fillText(T[lang].sPay, COUNTER.x + COUNTER.w / 2, COUNTER.y - 26); c.textAlign = "left"; }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  const adminBtn = $("adminLock");
+  adminBtn.addEventListener("click", openGate);
+  function openGate() {
+    $("gate").classList.remove("hidden");
+    $("gateInput").value = ""; $("gateMsg").textContent = "";
+    setTimeout(() => $("gateInput").focus(), 30);
+  }
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function checkGate() {
+    const v = $("gateInput").value.trim();
+    if (!v) return;
+    let h = "";
+    try { h = await sha256(v); } catch (e) { $("gateMsg").textContent = "This browser cannot verify the passcode."; return; }
+    if (ADMIN_HASHES.includes(h)) { $("gate").classList.add("hidden"); openAdmin(); }
+    else { $("gateMsg").textContent = "Wrong passcode."; }
+  }
+  const SNOW_LABELS = ["Off", "Light", "Normal", "Heavy"];
+  function openAdmin() {
+    $("aMsg").value = store.get("ny-msg", "");
+    $("aSnow").value = snowLevel();
+    $("aSnowVal").textContent = SNOW_LABELS[snowLevel()];
+    $("aInf").checked = infinite();
+    $("aUnlock").checked = unlocked();
+    refreshShiftNote();
+    $("admin").classList.remove("hidden");
+  }
+  function refreshShiftNote() {
+    const ms = getOffset();
+    $("aShiftNote").textContent = ms ? `Clock shifted by ${Math.round(ms / 60000)} minutes.` : "Clock is not shifted.";
+  }
+  $("gateBtn").addEventListener("click", checkGate);
+  $("gateInput").addEventListener("keydown", (e) => { if (e.key === "Enter") checkGate(); });
+  $("gateClose").addEventListener("click", () => $("gate").classList.add("hidden"));
+  $("aCelebrate").addEventListener("click", () => bigEvent());
+  $("aMsgSave").addEventListener("click", () => { store.set("ny-msg", $("aMsg").value.trim()); applyCustomMessage(); });
+  $("aMsgClear").addEventListener("click", () => { store.del("ny-msg"); $("aMsg").value = ""; applyCustomMessage(); });
+  $("aShiftSave").addEventListener("click", () => {
+    const m = parseFloat($("aShift").value);
+    if (isNaN(m)) return;
+    store.set("ny-offset", m * 60000); refreshShiftNote(); tick();
+  });
+  $("aShiftReset").addEventListener("click", () => { store.del("ny-offset"); $("aShift").value = ""; refreshShiftNote(); tick(); });
+  $("aSnow").addEventListener("input", () => {
+    store.set("ny-snow", $("aSnow").value);
+    $("aSnowVal").textContent = SNOW_LABELS[snowLevel()];
+    sizeSnow();
+  });
+  $("aInf").addEventListener("change", () => { store.set("ny-infinite", $("aInf").checked ? "1" : "0"); refreshHud(); });
+  $("aUnlock").addEventListener("change", () => { store.set("ny-unlock", $("aUnlock").checked ? "1" : "0"); });
+  $("aGive").addEventListener("click", () => { setCoins(coins() + 50); refreshHud(); });
+  $("aLock").addEventListener("click", () => $("admin").classList.add("hidden"));
+  $("admin").addEventListener("click", (e) => { if (e.target.id === "admin") $("admin").classList.add("hidden"); });
+  $("gate").addEventListener("click", (e) => { if (e.target.id === "gate") $("gate").classList.add("hidden"); });
+
+  function resizeAll() { layoutWorld(); sizeSnow(); resizeFx(); }
+  addEventListener("resize", resizeAll);
+  resizeAll();
+  applyLang(lang);
+  applyCustomMessage();
+  tick(); setInterval(tick, 250);
+  if (TEST) { setTimeout(() => { eventFired = true; bigEvent(); }, 800); }
+
+  let lastT = 0, lastHud = 0;
+  function frame(ms) {
+    const t = ms / 1000;
+    const dt = Math.min(0.05, lastT ? t - lastT : 0.016);
+    lastT = t;
+    drawWorld(t);
+    drawSnow();
+    drawFx();
+    if (S.open) {
+      updateStore(dt);
+      drawStore();
+      if (ms - lastHud > 400) { lastHud = ms; refreshHud(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
