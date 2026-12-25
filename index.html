@@ -87,7 +87,8 @@
   #actions { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
   #actions .btn { min-width: 140px; min-height: 48px; font-size: 1rem; }
   #actions .btn:disabled { opacity: 0.45; }
-  #storeHint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 0.75rem; color: #cfc6f0; background: rgba(8,6,20,0.7); padding: 6px 12px; border-radius: 999px; max-width: 92vw; text-align: center; }
+  #storeHint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 0.75rem; color: #cfc6f0; background: rgba(8,6,20,0.7); padding: 6px 12px; border-radius: 999px; max-width: 92vw; text-align: center; pointer-events: none; transition: opacity 1.2s ease; opacity: 1; }
+  #storeHint.faded { opacity: 0; }
   @media (max-width: 560px) { main { padding-top: 11vh; } .clock { gap: 8px; } .unit { padding: 10px 4px; border-radius: 14px; } #volume { width: 70px; } #audioNote { display: none; } .langs button { min-width: 36px; padding: 0 7px; } #enterStore { font-size: 0.85rem; } #cartList { display: none; } }
   @media (prefers-reduced-motion: reduce) { .num, .hny, #banner.show, #glow.on { animation: none; } body.shake { animation: none; } }
 </style>
@@ -688,6 +689,23 @@
     { n: "Golden panettone", p: 15, c: "#fbbf24", locked: true },
     { n: "Fireworks box", p: 10, c: "#8b5cf6", locked: true }
   ];
+  const ITEM_TR = [
+    { fr: "Biscuit de fête", es: "Galleta festiva", de: "Festtagsplätzchen", ar: "بسكويت احتفالي" },
+    { fr: "Sucre d'orge", es: "Bastón de caramelo", de: "Zuckerstange", ar: "عصا سكر" },
+    { fr: "Chocolat chaud", es: "Chocolate caliente", de: "Heiße Schokolade", ar: "كاكاو ساخن" },
+    { fr: "Pomme rouge", es: "Manzana roja", de: "Roter Apfel", ar: "تفاحة حمراء" },
+    { fr: "Baguette", es: "Barra de pan", de: "Baguette", ar: "خبز باغيت" },
+    { fr: "Dinde rôtie", es: "Pavo asado", de: "Gebratener Truthahn", ar: "ديك رومي مشوي" },
+    { fr: "Tarte aux épices", es: "Pastelito navideño", de: "Mince Pie", ar: "فطيرة عيد الميلاد" },
+    { fr: "Soda", es: "Refresco", de: "Limonade", ar: "مشروب غازي" },
+    { fr: "Pain d'épices", es: "Pan de jengibre", de: "Lebkuchen", ar: "خبز الزنجبيل" },
+    { fr: "Jambon de fête", es: "Jamón navideño", de: "Festtagsschinken", ar: "جامبون الأعياد" },
+    { fr: "Jus d'orange", es: "Zumo de naranja", de: "Orangensaft", ar: "عصير برتقال" },
+    { fr: "Meule de fromage", es: "Rueda de queso", de: "Käselaib", ar: "عجلة جبن" },
+    { fr: "Panettone doré", es: "Panettone dorado", de: "Goldener Panettone", ar: "بانيتوني ذهبي" },
+    { fr: "Boîte de feux d'artifice", es: "Caja de fuegos artificiales", de: "Feuerwerkskiste", ar: "علبة ألعاب نارية" }
+  ];
+  const itemName = (i) => (ITEM_TR[i] && ITEM_TR[i][lang]) || ITEMS[i].n;
   // Each shelf lists the item indexes it stocks (3 per shelf)
   const SHELF_ITEMS = [[0,1,2],[3,4,5],[6,7,8],[9,10,11],[0,3,6],[1,4,7],[2,5,8],[12,4,1],[13,11,0]];
   const SHELVES = [];
@@ -724,12 +742,17 @@
   }
   function fmt(s, a, b) { return s.replace("{0}", a).replace("{1}", b === undefined ? "" : b); }
 
+  let hintTimer = null;
   function paintStoreText() {
     const t = T[lang];
     $("exitBtn").textContent = t.sExit;
     $("grabBtn").textContent = t.sGrab;
     $("payBtn").textContent = t.sPay;
-    $("storeHint").textContent = t.sKeys;
+    const hint = $("storeHint");
+    hint.textContent = t.sKeys;
+    hint.classList.remove("faded");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.add("faded"), 6000);
     $("store").setAttribute("aria-label", t.sName);
     refreshHud();
   }
@@ -741,7 +764,7 @@
     $("hudCoins").textContent = `${t.sCoins}: ${infinite() ? "∞" : coins()}`;
     const list = $("cartList");
     list.innerHTML = "";
-    S.cart.forEach(i => { const d = document.createElement("div"); d.textContent = `${ITEMS[i].n} (${ITEMS[i].p})`; list.appendChild(d); });
+    S.cart.forEach(i => { const d = document.createElement("div"); d.textContent = `${itemName(i)} (${ITEMS[i].p})`; list.appendChild(d); });
   }
 
   function hitRect(px, py, r, rc) {
@@ -776,7 +799,7 @@
     S.taken[idx][k] = true;
     S.cart.push(itemIdx);
     sfxPick();
-    say(`${t.sNice} ${item.n} (${item.p})`, 1800);
+    say(`${t.sNice} ${itemName(itemIdx)} (${item.p})`, 1800);
     refreshHud();
   }
 
@@ -985,24 +1008,3 @@
   applyCustomMessage();
   tick(); setInterval(tick, 250);
   if (TEST) { setTimeout(() => { eventFired = true; bigEvent(); }, 800); }
-
-  let lastT = 0, lastHud = 0;
-  function frame(ms) {
-    const t = ms / 1000;
-    const dt = Math.min(0.05, lastT ? t - lastT : 0.016);
-    lastT = t;
-    drawWorld(t);
-    drawSnow();
-    drawFx();
-    if (S.open) {
-      updateStore(dt);
-      drawStore();
-      if (ms - lastHud > 400) { lastHud = ms; refreshHud(); }
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
-</script>
-</body>
-</html>
