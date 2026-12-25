@@ -5,14 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>New Year 2027 Countdown</title>
 <style>
-  :root { --violet: #8b5cf6; --violet-2: #c4b5fd; --white: #ffffff; }
+  :root { --violet: #8b5cf6; --violet-2: #c4b5fd; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
-  body { background: #05070f; color: #f5f3ff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
-  #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
-  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-  .shade { position: fixed; inset: 0; z-index: 1; background: radial-gradient(ellipse at 50% 40%, rgba(5,7,15,0.15), rgba(5,7,15,0.7) 80%); pointer-events: none; }
-  main { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; }
+  body {
+    color: #f5f3ff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 30%, #1d1640 0%, #0b0a1f 45%, #05060d 100%);
+  }
+  /* Full-screen scene photo. If scene.jpg is missing the gradient above shows instead. */
+  #bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("scene.jpg");
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+  }
+  /* Dark overlay so the countdown text pops */
+  .shade {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(5,7,15,0.55) 0%, rgba(5,7,15,0.25) 40%, rgba(5,7,15,0.7) 100%);
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+  main { position: relative; z-index: 4; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; }
   .eyebrow { letter-spacing: 0.35em; text-transform: uppercase; font-size: 0.78rem; color: var(--violet-2); margin-bottom: 10px; text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
   h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 600; margin-bottom: 6px; text-shadow: 0 2px 14px rgba(0,0,0,0.9); }
   .target { color: #e4dcff; margin-bottom: 26px; font-size: 0.95rem; text-shadow: 0 1px 10px rgba(0,0,0,0.9); }
@@ -26,23 +39,25 @@
   .hidden { display: none !important; }
   .fade { transition: opacity 1.2s ease; }
   .fade-out { opacity: 0; }
+  footer { position: fixed; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 0.72rem; color: #cfc6f0; z-index: 4; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
 
   /* Audio dock */
   #dock { position: fixed; right: 14px; bottom: 14px; z-index: 5; display: flex; align-items: center; gap: 10px; background: rgba(8,6,20,0.82); border: 1px solid rgba(196,181,253,0.35); border-radius: 999px; padding: 8px 14px 8px 8px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   #playBtn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--violet); color: #fff; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  #playBtn:disabled { opacity: 0.45; cursor: not-allowed; }
   #playBtn:focus-visible, #volume:focus-visible { outline: 2px solid var(--violet-2); outline-offset: 3px; }
   #volume { width: 96px; accent-color: var(--violet); }
   #audioNote { position: fixed; right: 14px; bottom: 66px; z-index: 5; font-size: 0.72rem; color: #cfc6f0; background: rgba(8,6,20,0.82); padding: 6px 10px; border-radius: 10px; max-width: 240px; }
-  footer { position: fixed; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 0.72rem; color: #cfc6f0; z-index: 3; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
 
   @media (max-width: 560px) { .clock { gap: 8px; } .unit { padding: 10px 4px; border-radius: 14px; } #volume { width: 70px; } #audioNote { display: none; } }
   @media (prefers-reduced-motion: reduce) { .num, .hny { animation: none; } }
 </style>
 </head>
 <body>
-<canvas id="scene" aria-hidden="true"></canvas>
+<div id="bg" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
-<div class="shade"></div>
 
 <main>
   <div class="eyebrow" id="eyebrow">Countdown</div>
@@ -76,109 +91,49 @@
 <script>
 (() => {
   // ---- Configuration -------------------------------------------------------
-  // Set AUDIO_URL to a direct cozy coffee-shop jazz stream (mp3/aac/ogg). Left empty on purpose
-  // because no stream was verified; the player stays disabled until it is set.
+  // Set AUDIO_URL to a direct cozy coffee-shop jazz stream (mp3/aac/ogg). Empty means the player stays disabled.
   const AUDIO_URL = "";
-  const NYE = new Date("2027-01-01T00:00:00+01:00");          // midnight Paris (CET)
-  const RESET = new Date("2027-01-01T00:30:00+01:00");        // transition point
+  const NYE = new Date("2027-01-01T00:00:00+01:00");   // midnight Paris (CET)
+  const RESET = new Date("2027-01-01T00:30:00+01:00"); // transition point
   const NEXT = { name: "Valentine's Day 2027", at: new Date("2027-02-14T00:00:00+01:00") };
   const FIREWORK_MAX = 5;
+  const SNOW_COUNT_BASE = 140;
 
   const $ = (id) => document.getElementById(id);
   const els = { d: $("d"), h: $("h"), m: $("m"), s: $("s"), status: $("status"), eyebrow: $("eyebrow"),
     title: $("title"), target: $("target"), countdown: $("countdown"), celebrate: $("celebrate"),
     footer: $("footer") };
 
-  // ---- Scene: empty field, night sky, lit shops, walkers (canvas) ----------
-  const sceneC = $("scene"), sctx = sceneC.getContext("2d");
-  let W = 0, H = 0, stars = [], walkers = [], buildings = [];
-
-  function layoutScene() {
-    W = sceneC.width = innerWidth * devicePixelRatio;
-    H = sceneC.height = innerHeight * devicePixelRatio;
-    const dpr = devicePixelRatio;
-    stars = Array.from({ length: Math.round(180 * (innerWidth / 1280) + 60) }, () => ({
-      x: Math.random() * W, y: Math.random() * H * 0.6, r: (Math.random() * 1.2 + 0.2) * dpr, p: Math.random() * 6.28 }));
-    const horizon = H * 0.66;
-    buildings = [];
-    let x = -20 * dpr;
-    while (x < W + 40 * dpr) {
-      const bw = (70 + Math.random() * 90) * dpr, bh = (50 + Math.random() * 70) * dpr;
-      buildings.push({ x, w: bw, h: bh, top: horizon - bh, lit: Math.random() < 0.8, warm: Math.random() });
-      x += bw + (6 + Math.random() * 16) * dpr;
-    }
-    walkers = Array.from({ length: 5 }, (_, i) => ({
-      x: Math.random() * W, y: horizon + (0.12 + i * 0.07) * (H - horizon), speed: (0.15 + Math.random() * 0.25) * dpr * (i % 2 ? 1 : -1), s: (0.8 + i * 0.12) * dpr }));
+  // ---- Gentle snow ---------------------------------------------------------
+  const snowC = $("snow"), sctx = snowC.getContext("2d");
+  let flakes = [];
+  function sizeSnow() {
+    snowC.width = innerWidth * devicePixelRatio; snowC.height = innerHeight * devicePixelRatio;
+    const n = Math.round(SNOW_COUNT_BASE * (innerWidth / 1280) + 40);
+    flakes = Array.from({ length: n }, () => ({
+      x: Math.random() * snowC.width, y: Math.random() * snowC.height,
+      r: (Math.random() * 1.6 + 0.6) * devicePixelRatio,
+      vy: (0.25 + Math.random() * 0.45) * devicePixelRatio,
+      drift: Math.random() * 6.28, sway: 0.2 + Math.random() * 0.4 }));
   }
-
-  function drawSky() {
-    const g = sctx.createLinearGradient(0, 0, 0, H * 0.7);
-    g.addColorStop(0, "#03040c"); g.addColorStop(0.6, "#120c2e"); g.addColorStop(1, "#2a1450");
-    sctx.fillStyle = g; sctx.fillRect(0, 0, W, H);
+  function drawSnow() {
+    sctx.clearRect(0, 0, snowC.width, snowC.height);
     const t = performance.now() / 1000;
-    stars.forEach(st => {
-      sctx.globalAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.4 + st.p));
-      sctx.fillStyle = "#ffffff"; sctx.beginPath(); sctx.arc(st.x, st.y, st.r, 0, 6.283); sctx.fill();
+    sctx.fillStyle = "rgba(255,255,255,0.85)";
+    flakes.forEach(f => {
+      f.y += f.vy; f.x += Math.sin(t * f.sway + f.drift) * 0.4 * devicePixelRatio;
+      if (f.y > snowC.height + 4) { f.y = -4; f.x = Math.random() * snowC.width; }
+      sctx.globalAlpha = 0.5 + 0.5 * Math.sin(t + f.drift);
+      sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 6.283); sctx.fill();
     });
     sctx.globalAlpha = 1;
-    const mx = W * 0.82, my = H * 0.18, mr = Math.min(W, H) * 0.045;
-    const halo = sctx.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 4);
-    halo.addColorStop(0, "rgba(221,214,254,0.35)"); halo.addColorStop(1, "rgba(221,214,254,0)");
-    sctx.fillStyle = halo; sctx.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8);
-    sctx.fillStyle = "#f1ecff"; sctx.beginPath(); sctx.arc(mx, my, mr, 0, 6.283); sctx.fill();
+    requestAnimationFrame(drawSnow);
   }
-
-  function drawBuildings(horizon) {
-    const t = performance.now() / 1000;
-    buildings.forEach((b, i) => {
-      sctx.fillStyle = "#0b0716"; sctx.fillRect(b.x, b.top, b.w, b.h + 2);
-      if (b.lit) {
-        const cols = Math.max(2, Math.floor(b.w / (22 * devicePixelRatio)));
-        for (let c = 0; c < cols; c++) {
-          const wx = b.x + 8 * devicePixelRatio + c * (b.w - 16 * devicePixelRatio) / cols;
-          const flick = 0.85 + 0.15 * Math.sin(t * (0.7 + b.warm) + i + c);
-          const wg = sctx.createRadialGradient(wx, horizon - b.h * 0.35, 1, wx, horizon - b.h * 0.35, 26 * devicePixelRatio);
-          wg.addColorStop(0, `rgba(255,190,100,${0.85 * flick})`); wg.addColorStop(1, "rgba(255,140,60,0)");
-          sctx.fillStyle = wg; sctx.fillRect(wx - 26 * devicePixelRatio, horizon - b.h * 0.35 - 26 * devicePixelRatio, 52 * devicePixelRatio, 52 * devicePixelRatio);
-        }
-      }
-    });
-  }
-
-  function drawField(horizon) {
-    const g = sctx.createLinearGradient(0, horizon, 0, H);
-    g.addColorStop(0, "#1a2a22"); g.addColorStop(1, "#050a08");
-    sctx.fillStyle = g; sctx.fillRect(0, horizon, W, H - horizon);
-    // pale light pool from the shops along the ground
-    const pool = sctx.createRadialGradient(W * 0.5, horizon, 10, W * 0.5, horizon, W * 0.7);
-    pool.addColorStop(0, "rgba(255,170,90,0.12)"); pool.addColorStop(1, "rgba(255,170,90,0)");
-    sctx.fillStyle = pool; sctx.fillRect(0, horizon, W, H - horizon);
-  }
-
-  function drawWalkers() {
-    walkers.forEach(w => {
-      w.x += w.speed; if (w.x > W + 40 * devicePixelRatio) w.x = -40 * devicePixelRatio; if (w.x < -40 * devicePixelRatio) w.x = W + 40 * devicePixelRatio;
-      const s = w.s * 26, x = w.x, y = w.y;
-      sctx.fillStyle = "rgba(4,4,10,0.92)";
-      sctx.beginPath(); sctx.arc(x, y - s * 1.55, s * 0.18, 0, 6.283); sctx.fill();
-      sctx.fillRect(x - s * 0.2, y - s * 1.35, s * 0.4, s * 0.85);
-      sctx.fillRect(x - s * 0.2, y - s * 0.5, s * 0.15, s * 0.5);
-      sctx.fillRect(x + s * 0.05, y - s * 0.5, s * 0.15, s * 0.5);
-    });
-  }
-
-  function drawScene() {
-    const horizon = H * 0.66;
-    drawSky(); drawBuildings(horizon); drawField(horizon); drawWalkers();
-    requestAnimationFrame(drawScene);
-  }
-  addEventListener("resize", layoutScene);
-  layoutScene(); requestAnimationFrame(drawScene);
+  addEventListener("resize", sizeSnow); sizeSnow(); requestAnimationFrame(drawSnow);
 
   // ---- Fireworks: elegant, max 5 bursts alive at once ----------------------
   const fxC = $("fx"), fctx = fxC.getContext("2d");
   let bursts = [], celebrating = false, lastLaunch = 0;
-
   function resizeFx() { fxC.width = innerWidth * devicePixelRatio; fxC.height = innerHeight * devicePixelRatio; }
   addEventListener("resize", resizeFx); resizeFx();
 
@@ -191,7 +146,7 @@
       const a = Math.random() * 6.283, v = (1.2 + Math.random() * 2.6) * dpr;
       return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 80 + Math.random() * 40 };
     });
-    bursts.push({ parts, hue, color: hue ? `hsl(265,80%,${70 + Math.random() * 20}%)` : "#ffffff" });
+    bursts.push({ parts, color: hue ? `hsl(265,80%,${70 + Math.random() * 20}%)` : "#ffffff" });
   }
 
   function drawFx() {
@@ -227,7 +182,7 @@
     if (p === "countdown-nye") {
       els.eyebrow.textContent = "Countdown"; els.title.textContent = "New Year 2027";
       els.target.textContent = "Counting down to January 1, 2027, 00:00:00 Paris time";
-      els.footer.textContent = "Paris time (CET)"; celebrating = false;
+      celebrating = false;
     } else if (p === "celebrate") {
       celebrating = true; bursts = []; lastLaunch = 0;
       els.countdown.classList.add("fade-out");
@@ -246,24 +201,21 @@
     }
   }
 
+  function setClock(diff) {
+    const d = Math.floor(diff / 86400000), h = Math.floor(diff / 3600000) % 24,
+          m = Math.floor(diff / 60000) % 60, s = Math.floor(diff / 1000) % 60;
+    els.d.textContent = pad(d); els.h.textContent = pad(h); els.m.textContent = pad(m); els.s.textContent = pad(s);
+    els.status.textContent = "";
+  }
+
   function tick() {
     const now = Date.now();
     if (now < NYE.getTime()) {
-      setPhase("countdown-nye");
-      const diff = NYE.getTime() - now;
-      const d = Math.floor(diff / 86400000), h = Math.floor(diff / 3600000) % 24,
-            m = Math.floor(diff / 60000) % 60, s = Math.floor(diff / 1000) % 60;
-      els.d.textContent = pad(d); els.h.textContent = pad(h); els.m.textContent = pad(m); els.s.textContent = pad(s);
-      els.status.textContent = "";
+      setPhase("countdown-nye"); setClock(NYE.getTime() - now);
     } else if (now < RESET.getTime()) {
       setPhase("celebrate");
     } else {
-      setPhase("countdown-next");
-      const diff = Math.max(0, NEXT.at.getTime() - now);
-      const d = Math.floor(diff / 86400000), h = Math.floor(diff / 3600000) % 24,
-            m = Math.floor(diff / 60000) % 60, s = Math.floor(diff / 1000) % 60;
-      els.d.textContent = pad(d); els.h.textContent = pad(h); els.m.textContent = pad(m); els.s.textContent = pad(s);
-      els.status.textContent = "";
+      setPhase("countdown-next"); setClock(Math.max(0, NEXT.at.getTime() - now));
     }
   }
   tick(); setInterval(tick, 250);
@@ -272,7 +224,7 @@
   const audio = $("audio"), playBtn = $("playBtn"), volume = $("volume"), note = $("audioNote");
   audio.volume = parseFloat(volume.value);
   if (!AUDIO_URL) {
-    playBtn.disabled = true; playBtn.style.opacity = "0.45";
+    playBtn.disabled = true;
     note.textContent = "Set AUDIO_URL in index.html to enable the jazz stream.";
     note.classList.remove("hidden");
   } else {
