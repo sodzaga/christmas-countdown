@@ -186,7 +186,7 @@
     $("footer").textContent = t.footer;
     $("banner").textContent = t.banner;
     document.querySelectorAll("[data-k]").forEach(el => { el.textContent = t[el.dataset.k]; });
-    $("playBtn").setAttribute("aria-label", audio.paused ? t.play : t.pause);
+    $("playBtn").setAttribute("aria-label", $("audio").paused ? t.play : t.pause);
     $("audioNote").textContent = t.audioNote;
   }
 
@@ -231,7 +231,7 @@
 
   // ---- Fireworks, confetti ---------------------------------------------------
   const fxC = $("fx"), fctx = fxC.getContext("2d");
-  let bursts = [], confetti = [], celebrating = false, lastAmbient = 0, lastBig = 0;
+  let bursts = [], confetti = [], celebrating = false, lastAmbient = 0;
   function resizeFx() { fxC.width = innerWidth * devicePixelRatio; fxC.height = innerHeight * devicePixelRatio; }
   resizeFx();
 
@@ -320,7 +320,6 @@
   }
 
   // ---- The big New Year event -----------------------------------------------
-  let eventTimer = null;
   function bigEvent() {
     celebrating = true;
     document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake");
@@ -331,7 +330,7 @@
     for (let i = 0; i < 6; i++) setTimeout(bigBurst, i * 350);
     const lg = setInterval(() => { if (Math.random() < 0.7) bigBurst(); }, 900);
     const streams = [setInterval(() => spawnConfetti(30), 1200)];
-    eventTimer = setTimeout(() => {
+    setTimeout(() => {
       clearInterval(lg); streams.forEach(clearInterval);
       $("glow").classList.remove("on"); b.classList.remove("show");
     }, 12000);
@@ -374,11 +373,7 @@
     }
   }
 
-  applyLang(lang);
-  tick(); setInterval(tick, 250);
-  if (TEST) { setTimeout(() => { eventFired = true; bigEvent(); }, 800); }
-
-  // ---- Audio dock ----------------------------------------------------------
+  // ---- Audio dock (declared before first paint so nothing reads it early) ----
   const audio = $("audio"), playBtn = $("playBtn"), volume = $("volume");
   audio.volume = parseFloat(volume.value);
   if (!AUDIO_URL) {
@@ -396,6 +391,10 @@
     paintPhase();
   });
   volume.addEventListener("input", () => { audio.volume = parseFloat(volume.value); });
+
+  applyLang(lang);
+  tick(); setInterval(tick, 250);
+  if (TEST) { setTimeout(() => { eventFired = true; bigEvent(); }, 800); }
 })();
 </script>
 </body>
