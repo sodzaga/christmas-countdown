@@ -1008,3 +1008,24 @@
   applyCustomMessage();
   tick(); setInterval(tick, 250);
   if (TEST) { setTimeout(() => { eventFired = true; bigEvent(); }, 800); }
+
+  let lastT = 0, lastHud = 0;
+  function frame(ms) {
+    const t = ms / 1000;
+    const dt = Math.min(0.05, lastT ? t - lastT : 0.016);
+    lastT = t;
+    drawWorld(t);
+    drawSnow();
+    drawFx();
+    if (S.open) {
+      updateStore(dt);
+      drawStore();
+      if (ms - lastHud > 400) { lastHud = ms; refreshHud(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
